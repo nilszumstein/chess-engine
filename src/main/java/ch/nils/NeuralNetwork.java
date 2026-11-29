@@ -65,7 +65,11 @@ public class NeuralNetwork {
             }
             this.weights = initalWeights;
             this.bias = initalBias;
-            this.howGeneratet = String.valueOf(fileImporter.readByte());
+            try{
+                this.howGeneratet = String.valueOf(fileImporter.readUTF());
+            }catch(EOFException e){
+                this.howGeneratet = "ungeändert";
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -92,7 +96,7 @@ public class NeuralNetwork {
                     }
                 }
             }
-            stream.write(howGeneratet.getBytes());
+            stream.writeUTF(howGeneratet);
         }
     }
 

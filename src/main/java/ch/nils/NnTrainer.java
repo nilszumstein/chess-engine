@@ -18,7 +18,7 @@ public class NnTrainer {
 
 
         generateTwentyTwentyTwentyTwentyTwenty(score, layers, gegner);
-        generateWithwarscheinlichkeit(score,layers,passabilityToMutate,gegner);
+        //generateWithwarscheinlichkeit(score,layers,passabilityToMutate,gegner);
     }
 
 
@@ -104,8 +104,8 @@ public class NnTrainer {
 
 
             if (!(generation == 0)) {
-                while (neuralNetworksArray.size() < 100){
-                    int welcher = neuralNetworksArray.size()% 20;
+                while (neuralNetworksArray.size() < 100) {
+                    int welcher = neuralNetworksArray.size() % 20;
                     File file = new File("Models/allDiffrentLayers/" + Arrays.toString(layers) + "/" + generation + "/" + welcher);
                     neuralNetworksArray.add(new NeuralNetwork(file));
                 }
