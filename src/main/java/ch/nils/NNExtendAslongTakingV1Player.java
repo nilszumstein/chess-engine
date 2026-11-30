@@ -3,10 +3,8 @@ package ch.nils;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
+
 import com.github.bhlangonijr.chesslib.Side;
 
 public class NNExtendAslongTakingV1Player extends Player{
@@ -151,6 +149,6 @@ public class NNExtendAslongTakingV1Player extends Player{
     }
     @Override
     public String name() {
-        return "Name: NNExtendAslongTakingV1; Depth: " + deepness + "; Knoten: " + wieVieleHelfer + "; ";
+        return "Name: NNExtendAslongTakingV1; Depth: " + deepness + "; Knoten: " + wieVieleHelfer + "; Weg: Models/allDiffrentLayers/" + Arrays.toString(nn.getLayers()) + "/" + nn.getGeneration() + "/einModell";
     }
 }
