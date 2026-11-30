@@ -30,8 +30,6 @@ public class Analyzer {
             ergenbinss = ergenbinss + ";";
             ergenbinss = ergenbinss + alleNeuralesNetworkes.get(i).getHowGeneratet();
             ergenbinss = ergenbinss + ";";
-            ergenbinss = ergenbinss + alleNeuralesNetworkes.get(i);
-            ergenbinss = ergenbinss + ";";
             ergenbinss = ergenbinss + "\n";
         }
         Files.createDirectories(Path.of("Analysen"));
