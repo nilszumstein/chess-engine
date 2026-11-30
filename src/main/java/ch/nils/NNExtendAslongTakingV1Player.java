@@ -51,7 +51,7 @@ public class NNExtendAslongTakingV1Player extends Player{
         //System.out.println(board);
         wieVieleHelfer++;
         if(deepness == 0){
-            return meinhelferSobaldDeepnessErreicht(board, untergrenze, obergrenze);
+            return (meinhelferSobaldDeepnessErreicht(board, untergrenze, obergrenze));
         }
         if(board.isMated()){
             return -100000;
@@ -102,13 +102,13 @@ public class NNExtendAslongTakingV1Player extends Player{
         }
         if(zuegeDieFressen.isEmpty()){
 
-            return (int) ((nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board))) * 1000);
+            return (int) (((nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board))) - 0.5) * 1000000);
         }
         zuegeDieFressen.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
         for (int i = 0; i < zuegeDieFressen.size(); i++) {
             zuegeDieFressen.set(i, new zugMitWertung(zuegeDieFressen.get(i).zug, -10000000));
         }
-        int baseline = Bewertung.material(board, board.getSideToMove());
+        int baseline = (int) (nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board)) - 0.5 * 1000000);
         if(baseline >= obergrenze){
             return baseline;
         }
