@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
+import com.github.bhlangonijr.chesslib.Side;
 
 public class NNExtendAslongTakingV1Player extends Player{
     private final int deepness;
@@ -102,13 +103,13 @@ public class NNExtendAslongTakingV1Player extends Player{
         }
         if(zuegeDieFressen.isEmpty()){
 
-            return (int) (((nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board))) - 0.5) * 1000000);
+            return nnBewertung(board);
         }
         zuegeDieFressen.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
         for (int i = 0; i < zuegeDieFressen.size(); i++) {
             zuegeDieFressen.set(i, new zugMitWertung(zuegeDieFressen.get(i).zug, -10000000));
         }
-        int baseline = (int) (nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board)) - 0.5 * 1000000);
+        int baseline = (int) (nnBewertung(board));
         if(baseline >= obergrenze){
             return baseline;
         }
@@ -139,6 +140,14 @@ public class NNExtendAslongTakingV1Player extends Player{
 
 
 
+    }
+
+    private int nnBewertung(Board board){
+        if(board.getSideToMove() == Side.WHITE) {
+            return (int) (nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board)) - 0.5);
+        }else{
+            return (int) -(nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board)) - 0.5);
+        }
     }
     @Override
     public String name() {
