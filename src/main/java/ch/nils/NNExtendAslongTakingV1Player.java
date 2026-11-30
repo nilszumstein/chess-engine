@@ -144,9 +144,9 @@ public class NNExtendAslongTakingV1Player extends Player{
 
     private int nnBewertung(Board board){
         if(board.getSideToMove() == Side.WHITE) {
-            return (int) (nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board)) - 0.5);
+            return (int) (nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board)) - 0.5) * 2000;
         }else{
-            return (int) -(nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board)) - 0.5);
+            return (int) -(nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board)) - 0.5) * 2000;
         }
     }
     @Override
