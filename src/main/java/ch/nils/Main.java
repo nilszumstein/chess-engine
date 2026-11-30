@@ -14,8 +14,8 @@ import java.util.ArrayList;
 public class Main {
     public static void main(String[] args) throws IOException {
         long start = System.currentTimeMillis();
-        Player player1 = new AlphaBetaV6Player(1);
-        Player player2 = new NNPlayer(new NeuralNetwork(new File("Models/allDiffrentLayers/[773, 32, 32, 1]/3938/0")));
+        Player player1 = new AlphaBetaV6Player(2);
+        Player player2 = new NNExtendAslongTakingV1Player(2, new NeuralNetwork(new File("Models/allDiffrentLayers/[773, 32, 32, 1]/5045/0")));
         ArrayList<Integer> list = Partie.partieSpielenLassen(player1, player2, 50);
         int unentschieden = 0;
         int siegePlayer1 = 0;

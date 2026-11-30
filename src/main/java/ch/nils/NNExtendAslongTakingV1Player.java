@@ -142,6 +142,6 @@ public class NNExtendAslongTakingV1Player extends Player{
     }
     @Override
     public String name() {
-        return "Name: ExtendAslongTakingV1; Depth: " + deepness + "; Knoten: " + wieVieleHelfer + "; ";
+        return "Name: NNExtendAslongTakingV1; Depth: " + deepness + "; Knoten: " + wieVieleHelfer + "; ";
     }
 }
