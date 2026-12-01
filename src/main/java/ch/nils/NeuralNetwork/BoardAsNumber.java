@@ -1,4 +1,4 @@
-package ch.nils;
+package ch.nils.NeuralNetwork;
 
 import com.github.bhlangonijr.chesslib.*;
 

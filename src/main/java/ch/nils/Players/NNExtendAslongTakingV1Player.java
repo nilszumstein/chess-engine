@@ -1,5 +1,8 @@
-package ch.nils;
+package ch.nils.Players;
 
+import ch.nils.Tools.Bewertung;
+import ch.nils.NeuralNetwork.BoardAsNumber;
+import ch.nils.NeuralNetwork.NeuralNetwork;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
@@ -7,7 +10,7 @@ import java.util.*;
 
 import com.github.bhlangonijr.chesslib.Side;
 
-public class NNExtendAslongTakingV1Player extends Player{
+public class NNExtendAslongTakingV1Player extends Player {
     private final int deepness;
     public NNExtendAslongTakingV1Player(int deepnes, NeuralNetwork neunet) {
         this.deepness = deepnes;

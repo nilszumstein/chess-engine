@@ -1,6 +1,5 @@
-package ch.nils.Archive;
+package ch.nils.Players;
 
-import ch.nils.Player;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 

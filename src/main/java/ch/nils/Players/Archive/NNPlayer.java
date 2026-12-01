@@ -1,8 +1,8 @@
-package ch.nils.Archive;
+package ch.nils.Players.Archive;
 
-import ch.nils.BoardAsNumber;
-import ch.nils.NeuralNetwork;
-import ch.nils.Player;
+import ch.nils.NeuralNetwork.BoardAsNumber;
+import ch.nils.NeuralNetwork.NeuralNetwork;
+import ch.nils.Players.Player;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.move.Move;

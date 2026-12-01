@@ -1,4 +1,4 @@
-package ch.nils;
+package ch.nils.Tools;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Piece;

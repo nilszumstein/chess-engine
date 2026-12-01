@@ -1,5 +1,7 @@
 package ch.nils;
 
+import ch.nils.Players.Player;
+import ch.nils.Tools.Bewertung;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
@@ -7,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class MaterialWithDephtPlayer extends Player{
+public class MaterialWithDephtPlayer extends Player {
     private final int deepness;
     public MaterialWithDephtPlayer(int deepnes) {
         this.deepness = deepnes;

@@ -1,6 +1,10 @@
 package ch.nils;
 
-import ch.nils.Archive.RandomPlayer;
+import ch.nils.Players.Player;
+import ch.nils.Players.RandomPlayer;
+import ch.nils.Players.AlphaBetaV6Player;
+import ch.nils.Players.ExtendAslongTakingV1Player;
+import ch.nils.Tools.Partie;
 
 import java.io.IOException;
 import java.nio.file.Files;

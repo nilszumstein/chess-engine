@@ -1,7 +1,9 @@
-package ch.nils;
+package ch.nils.NeuralNetwork;
 
 
-import ch.nils.Archive.NNPlayer;
+import ch.nils.Tools.Partie;
+import ch.nils.Players.ExtendAslongTakingV1Player;
+import ch.nils.Players.NNExtendAslongTakingV1Player;
 
 import java.io.File;
 import java.io.IOException;
@@ -102,7 +104,6 @@ public class NnTrainer {
             }
             double[] zwispeiscore = new double[20];
             if (1 < generation) {
-                zwispeiscore = new double[20];
                 for (int i = 0; i < 20; i++) {
                     zwispeiscore[i] = neuralNetworksArray.get(i).getScore();
                 }
@@ -111,7 +112,7 @@ public class NnTrainer {
                 element.generationErhöhen();
                 element.setScore((Partie.nnPartieSpielenLassen(new NNExtendAslongTakingV1Player(deepnes, element), new ExtendAslongTakingV1Player(1, seedDieseGeneration), 40, score)));
             });
-            if ((1 < generation) {
+            if (1 < generation) {
                 for (int i = 0; i < 20; i++) {
                     neuralNetworksArray.get(i).setScore((neuralNetworksArray.get(i).getScore() + zwispeiscore[i]) / 2);
                 }

@@ -1,5 +1,6 @@
-package ch.nils;
+package ch.nils.Tools;
 
+import ch.nils.Players.Player;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Side;
 

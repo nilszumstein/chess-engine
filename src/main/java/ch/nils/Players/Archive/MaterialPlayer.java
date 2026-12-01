@@ -1,5 +1,7 @@
 package ch.nils;
 
+import ch.nils.Players.Player;
+import ch.nils.Tools.Bewertung;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.move.Move;
@@ -8,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class MaterialPlayer extends Player{
+public class MaterialPlayer extends Player {
     @Override
     public Move chooseMove(Board board){
         Random random = new Random();

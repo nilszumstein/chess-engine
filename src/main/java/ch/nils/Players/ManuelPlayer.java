@@ -1,11 +1,11 @@
-package ch.nils;
+package ch.nils.Players;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
 import java.util.Scanner;
 
-public class ManuelPlayer extends Player{
+public class ManuelPlayer extends Player {
     private Scanner scanner = new Scanner(System.in);
     @Override
     public Move chooseMove(Board board) {

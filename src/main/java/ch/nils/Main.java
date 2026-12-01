@@ -1,5 +1,11 @@
 package ch.nils;
 
+import ch.nils.NeuralNetwork.NeuralNetwork;
+import ch.nils.Players.AlphaBetaV6Player;
+import ch.nils.Players.NNExtendAslongTakingV1Player;
+import ch.nils.Players.Player;
+import ch.nils.Tools.Partie;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;

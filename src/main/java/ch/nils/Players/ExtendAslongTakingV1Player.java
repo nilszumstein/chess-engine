@@ -1,5 +1,6 @@
-package ch.nils;
+package ch.nils.Players;
 
+import ch.nils.Tools.Bewertung;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
@@ -8,7 +9,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
-public class ExtendAslongTakingV1Player extends Player{
+public class ExtendAslongTakingV1Player extends Player {
     private final int deepness;
     public ExtendAslongTakingV1Player(int deepnes) {
         this.deepness = deepnes;
