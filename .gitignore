@@ -1,17 +1,26 @@
+### Maven / Build ###
+# Wird bei jedem Kompilieren neu erzeugt
 target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
-.kotlin
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
 
 ### IntelliJ IDEA ###
-.idea/modules.xml
-.idea/jarRepositories.xml
-.idea/compiler.xml
-.idea/libraries/
+# Persönliche Einstellungen der IDE, auf jedem Laptop anders
+.idea/
 *.iws
 *.iml
 *.ipr
+.kotlin
+
+### Eigene Dateien, die sich jederzeit neu erzeugen lassen ###
+# CSV-Auswertungen vom Analyzer
+Analysen/
+# Archive zum Kopieren der Modelle vom Mini-PC
+*.tar.gz
 
 ### Eclipse ###
 .apt_generated
@@ -28,12 +37,10 @@ target/
 /dist/
 /nbdist/
 /.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
 ### VS Code ###
 .vscode/
 
-### Mac OS ###
+### Betriebssysteme ###
 .DS_Store
+Thumbs.db

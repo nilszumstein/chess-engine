@@ -159,6 +159,6 @@ public class NNExtendAslongTakingV1Player extends Player {
 
     @Override
     public String name() {
-        return "Name: NNExtendAslongTakingV1; Depth: " + deepness + "; Knoten: " + wieVieleHelfer + "; Weg: Models/allDiffrentLayers/" + Arrays.toString(nn.getLayers()) + "/" + nn.getGeneration() + "/einModell";
+        return "Name: NNExtendAslongTakingV1; Depth: " + deepness + "; Knoten: " + wieVieleHelfer + "; Weg: Models/allDiffrentLayers/" + Arrays.toString(nn.getLayers()) + "/" + nn.getGeneration() + "/einModell;";
     }
 }
