@@ -1,6 +1,6 @@
-package ch.nils.Players;
+package ch.nils.players;
 
-import ch.nils.Tools.Bewertung;
+import ch.nils.tools.Bewertung;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 

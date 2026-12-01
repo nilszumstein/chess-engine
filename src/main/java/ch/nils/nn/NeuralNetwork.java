@@ -1,4 +1,4 @@
-package ch.nils.NeuralNetwork;
+package ch.nils.nn;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -64,9 +64,9 @@ public class NeuralNetwork {
             }
             this.weights = initalWeights;
             this.bias = initalBias;
-            try{
+            try {
                 this.howGeneratet = String.valueOf(fileImporter.readUTF());
-            }catch(EOFException e){
+            } catch (EOFException e) {
                 this.howGeneratet = "ungeändert";
             }
         } catch (IOException e) {

@@ -1,7 +1,7 @@
-package ch.nils;
+package ch.nils.players.archive;
 
-import ch.nils.Players.Player;
-import ch.nils.Tools.Bewertung;
+import ch.nils.tools.Bewertung;
+import ch.nils.players.Player;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
@@ -10,20 +10,25 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 
-public class AlphaBetaV4Player extends Player {
+public class AlphaBetaV5Player extends Player {
     private final int deepness;
-    public AlphaBetaV4Player(int deepnes) {
+
+    public AlphaBetaV5Player(int deepnes) {
         this.deepness = deepnes;
     }
-    record zugMitWertung(Move zug, int bewertung) {}
+
+    private int wieVieleHelfer = 0;
+
+    record zugMitWertung(Move zug, int bewertung) {
+    }
 
 
     @Override
-    public Move chooseMove(Board board){
-        if(deepness < 3){
+    public Move chooseMove(Board board) {
+        if (deepness < 3) {
             AlphaBetaV1Player TempPlayer = new AlphaBetaV1Player(deepness);
             return TempPlayer.chooseMove(board);
-        }else {
+        } else {
             Random random = new Random();
             List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
             Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
@@ -43,7 +48,7 @@ public class AlphaBetaV4Player extends Player {
             }
             zuege.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
             int i = 0;
-            while(i < zuege.size() && zuege.getFirst().bewertung == zuege.get(i).bewertung){
+            while (i < zuege.size() && zuege.getFirst().bewertung == zuege.get(i).bewertung) {
                 i++;
             }
             return zuege.get(random.nextInt(0, i)).zug;
@@ -51,14 +56,15 @@ public class AlphaBetaV4Player extends Player {
     }
 
     private int meinehelfer(Board board, int deepness, int untergrenze, int obergrenze) {
-        if(board.isMated()){
+        wieVieleHelfer++;
+        if (deepness == 0) {
+            return Bewertung.material(board, board.getSideToMove());
+        }
+        if (board.isMated()) {
             return -100000;
         }
-        if(board.isDraw()){
+        if (board.isDraw()) {
             return 0;
-        }
-        if(deepness == 0){
-            return Bewertung.material(board, board.getSideToMove());
         }
         Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
         List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
@@ -67,14 +73,13 @@ public class AlphaBetaV4Player extends Player {
         }
 
 
-        if(deepness > 2){
+        if (deepness > 1) {
             for (int i = 0; i < zuege.size(); i++) {
                 board.doMove(zuege.get(i).zug);
                 zuege.set(i, new zugMitWertung(zuege.get(i).zug, -Bewertung.material(board, board.getSideToMove())));
                 board.undoMove();
             }
             zuege.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
-
         }
 
 
@@ -85,23 +90,24 @@ public class AlphaBetaV4Player extends Player {
             board.doMove(zuege.get(i).zug);
             zuege.set(i, new zugMitWertung(zuege.get(i).zug, -meinehelfer(board, deepness - 1, -obergrenze, -untergrenze)));
             board.undoMove();
-            if(untergrenze < zuege.get(i).bewertung){
+            if (untergrenze < zuege.get(i).bewertung) {
                 untergrenze = zuege.get(i).bewertung;
             }
-            if(obergrenze <= untergrenze){
+            if (obergrenze <= untergrenze) {
                 break;
             }
         }
         int besterZug = -100000000;
         for (int i = 0; i < zuege.size(); i++) {
-            if(besterZug < zuege.get(i).bewertung){
+            if (besterZug < zuege.get(i).bewertung) {
                 besterZug = zuege.get(i).bewertung;
             }
         }
         return besterZug;
     }
+
     @Override
     public String name() {
-        return "Name: AlphaBetaV4; Depth: " + deepness + "; ";
+        return "Name: AlphaBetaV5; Depth: " + deepness + "; ";
     }
 }

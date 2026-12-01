@@ -1,8 +1,8 @@
-package ch.nils.Players.Archive;
+package ch.nils.players.archive;
 
-import ch.nils.NeuralNetwork.BoardAsNumber;
-import ch.nils.NeuralNetwork.NeuralNetwork;
-import ch.nils.Players.Player;
+import ch.nils.nn.BoardAsNumber;
+import ch.nils.nn.NeuralNetwork;
+import ch.nils.players.Player;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Side;
 import com.github.bhlangonijr.chesslib.move.Move;
@@ -13,7 +13,8 @@ import java.util.Comparator;
 import java.util.List;
 
 public class NNPlayer extends Player {
-    record zugMitWertung(Move zug, float bewertung) {}
+    record zugMitWertung(Move zug, float bewertung) {
+    }
 
     public NNPlayer(NeuralNetwork nn) {
         this.nn = nn;
@@ -32,9 +33,9 @@ public class NNPlayer extends Player {
             wieGutIstWasMitZug.add(new zugMitWertung(alleZmöglichenZüge.get(i), nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board))));
             board.undoMove();
         }
-        if(werBinIch == Side.WHITE){
+        if (werBinIch == Side.WHITE) {
             wieGutIstWasMitZug.sort(Comparator.comparingDouble(zugMitWertung::bewertung).reversed());
-        }else{
+        } else {
             wieGutIstWasMitZug.sort(Comparator.comparingDouble(zugMitWertung::bewertung));
         }
         return wieGutIstWasMitZug.getFirst().zug;

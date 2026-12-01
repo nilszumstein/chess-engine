@@ -1,7 +1,7 @@
-package ch.nils;
+package ch.nils.players.archive;
 
-import ch.nils.Players.Player;
-import ch.nils.Tools.Bewertung;
+import ch.nils.players.Player;
+import ch.nils.tools.Bewertung;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
@@ -12,18 +12,21 @@ import java.util.Random;
 
 public class AlphaBetaV2Player extends Player {
     private final int deepness;
+
     public AlphaBetaV2Player(int deepnes) {
         this.deepness = deepnes;
     }
-    record zugMitWertung(Move zug, int bewertung) {}
+
+    record zugMitWertung(Move zug, int bewertung) {
+    }
 
 
     @Override
-    public Move chooseMove(Board board){
-        if(deepness < 3){
+    public Move chooseMove(Board board) {
+        if (deepness < 3) {
             AlphaBetaV1Player TempPlayer = new AlphaBetaV1Player(deepness);
             return TempPlayer.chooseMove(board);
-        }else {
+        } else {
 
 
             Random random = new Random();
@@ -45,7 +48,7 @@ public class AlphaBetaV2Player extends Player {
             }
             züge.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
             int i = 0;
-            while(i < züge.size() && züge.get(0).bewertung == züge.get(i).bewertung){
+            while (i < züge.size() && züge.get(0).bewertung == züge.get(i).bewertung) {
                 i++;
             }
             return züge.get(random.nextInt(0, i)).zug;
@@ -53,13 +56,13 @@ public class AlphaBetaV2Player extends Player {
     }
 
     private int meinehelfer(Board board, int deepness, int untergrenze, int obergrenze) {
-        if(board.isMated()){
+        if (board.isMated()) {
             return -100000;
         }
-        if(board.isDraw()){
+        if (board.isDraw()) {
             return 0;
         }
-        if(deepness == 0){
+        if (deepness == 0) {
             return Bewertung.material(board, board.getSideToMove());
         }
         int besteZug = -1000000;
@@ -69,18 +72,19 @@ public class AlphaBetaV2Player extends Player {
             board.doMove(möglicheZüge.get(i));
             int zwischenspeichernVonPunkten = -meinehelfer(board, deepness - 1, -obergrenze, -untergrenze);
             board.undoMove();
-            if(zwischenspeichernVonPunkten > besteZug){
+            if (zwischenspeichernVonPunkten > besteZug) {
                 besteZug = zwischenspeichernVonPunkten;
             }
-            if(untergrenze < zwischenspeichernVonPunkten){
+            if (untergrenze < zwischenspeichernVonPunkten) {
                 untergrenze = zwischenspeichernVonPunkten;
             }
-            if(obergrenze <= untergrenze){
+            if (obergrenze <= untergrenze) {
                 break;
             }
         }
         return besteZug;
     }
+
     @Override
     public String name() {
         return "Name: AlphaBetaV2; Depth: " + deepness + "; ";

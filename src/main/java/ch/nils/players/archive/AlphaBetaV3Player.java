@@ -1,7 +1,7 @@
-package ch.nils;
+package ch.nils.players.archive;
 
-import ch.nils.Players.Player;
-import ch.nils.Tools.Bewertung;
+import ch.nils.players.Player;
+import ch.nils.tools.Bewertung;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
@@ -12,18 +12,21 @@ import java.util.Random;
 
 public class AlphaBetaV3Player extends Player {
     private final int deepness;
+
     public AlphaBetaV3Player(int deepnes) {
         this.deepness = deepnes;
     }
-    record zugMitWertung(Move zug, int bewertung) {}
+
+    record zugMitWertung(Move zug, int bewertung) {
+    }
 
 
     @Override
-    public Move chooseMove(Board board){
-        if(deepness < 3){
+    public Move chooseMove(Board board) {
+        if (deepness < 3) {
             AlphaBetaV1Player TempPlayer = new AlphaBetaV1Player(deepness);
             return TempPlayer.chooseMove(board);
-        }else {
+        } else {
             Random random = new Random();
             List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
             Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
@@ -43,7 +46,7 @@ public class AlphaBetaV3Player extends Player {
             }
             zuege.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
             int i = 0;
-            while(i < zuege.size() && zuege.getFirst().bewertung == zuege.get(i).bewertung){
+            while (i < zuege.size() && zuege.getFirst().bewertung == zuege.get(i).bewertung) {
                 i++;
             }
             return zuege.get(random.nextInt(0, i)).zug;
@@ -51,13 +54,13 @@ public class AlphaBetaV3Player extends Player {
     }
 
     private int meinehelfer(Board board, int deepness, int untergrenze, int obergrenze) {
-        if(board.isMated()){
+        if (board.isMated()) {
             return -100000;
         }
-        if(board.isDraw()){
+        if (board.isDraw()) {
             return 0;
         }
-        if(deepness == 0){
+        if (deepness == 0) {
             return Bewertung.material(board, board.getSideToMove());
         }
         Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
@@ -65,7 +68,7 @@ public class AlphaBetaV3Player extends Player {
         for (int i = 0; i < tempMoves.length; i++) {
             zuege.add(new zugMitWertung(tempMoves[i], -1000000000));
         }
-        if(deepness > 2){
+        if (deepness > 2) {
             for (int i = 0; i < zuege.size(); i++) {
                 board.doMove(zuege.get(i).zug);
                 zuege.set(i, new zugMitWertung(zuege.get(i).zug, -meinehelfer(board, deepness - 3, -obergrenze, -untergrenze)));
@@ -80,21 +83,22 @@ public class AlphaBetaV3Player extends Player {
             board.doMove(zuege.get(i).zug);
             zuege.set(i, new zugMitWertung(zuege.get(i).zug, -meinehelfer(board, deepness - 1, -obergrenze, -untergrenze)));
             board.undoMove();
-            if(untergrenze < zuege.get(i).bewertung){
+            if (untergrenze < zuege.get(i).bewertung) {
                 untergrenze = zuege.get(i).bewertung;
             }
-            if(obergrenze <= untergrenze){
+            if (obergrenze <= untergrenze) {
                 break;
             }
         }
         int besterZug = -100000000;
         for (int i = 0; i < zuege.size(); i++) {
-            if(besterZug < zuege.get(i).bewertung){
+            if (besterZug < zuege.get(i).bewertung) {
                 besterZug = zuege.get(i).bewertung;
             }
         }
         return besterZug;
     }
+
     @Override
     public String name() {
         return "Name: AlphaBetaV3; Depth: " + deepness + "; ";

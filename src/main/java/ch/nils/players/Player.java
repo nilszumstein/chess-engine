@@ -1,4 +1,4 @@
-package ch.nils.Players;
+package ch.nils.players;
 
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;

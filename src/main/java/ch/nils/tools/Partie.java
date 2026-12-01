@@ -1,13 +1,13 @@
-package ch.nils.Tools;
+package ch.nils.tools;
 
-import ch.nils.Players.Player;
+import ch.nils.players.Player;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Side;
 
 import java.util.ArrayList;
 
 public class Partie {
-    public static ArrayList<Integer> partieSpielenLassen(Player player1, Player player2, int howManyGames){
+    public static ArrayList<Integer> partieSpielenLassen(Player player1, Player player2, int howManyGames) {
         ArrayList<Integer> list = new ArrayList<Integer>();
         for (int i = 0; i < howManyGames / 2; i++) {
             Board board = new Board();
@@ -55,7 +55,8 @@ public class Partie {
         }
         return list;
     }
-    public static Double nnPartieSpielenLassen(Player player1, Player player2, int howManyGames, int score){
+
+    public static Double nnPartieSpielenLassen(Player player1, Player player2, int howManyGames, int score) {
         ArrayList<Double> list = new ArrayList<Double>();
         for (int i = 0; i < howManyGames / 2; i++) {
             Board board = new Board();

@@ -1,5 +1,6 @@
 package ch.nils;
-import ch.nils.NeuralNetwork.NeuralNetwork;
+
+import ch.nils.nn.NeuralNetwork;
 
 import java.io.File;
 import java.io.IOException;

@@ -1,6 +1,6 @@
-package ch.nils.Players;
+package ch.nils.players;
 
-import ch.nils.Tools.Bewertung;
+import ch.nils.tools.Bewertung;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
@@ -12,6 +12,7 @@ import java.util.Random;
 public class AlphaBetaV6Player extends Player {
     private final int deepness;
     private Random random;
+
     public AlphaBetaV6Player(int deepnes) {
         this.deepness = deepnes;
         Random randTemp = new Random();

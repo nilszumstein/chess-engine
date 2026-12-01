@@ -1,10 +1,10 @@
 package ch.nils;
 
-import ch.nils.Players.Player;
-import ch.nils.Players.RandomPlayer;
-import ch.nils.Players.AlphaBetaV6Player;
-import ch.nils.Players.ExtendAslongTakingV1Player;
-import ch.nils.Tools.Partie;
+import ch.nils.players.Player;
+import ch.nils.players.RandomPlayer;
+import ch.nils.players.AlphaBetaV6Player;
+import ch.nils.players.ExtendAslongTakingV1Player;
+import ch.nils.tools.Partie;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Tournier{
+public class Tournier {
     public static void main(String[] args) throws IOException {
         int howManyGames = 4;
 
@@ -25,22 +25,22 @@ public class Tournier{
         mitspieler.add(new ExtendAslongTakingV1Player(3));
         for (int i = 0; i < mitspieler.size(); i++) {
             for (int j = 0; j < mitspieler.size(); j++) {
-                if(i == j){
+                if (i == j) {
 
-                }else{
+                } else {
                     long start = System.currentTimeMillis();
                     ArrayList<Integer> list = Partie.partieSpielenLassen(mitspieler.get(i), mitspieler.get(j), howManyGames);
                     int unentschieden = 0;
                     int siegePlayer1 = 0;
                     int siegePlayer2 = 0;
                     for (int k = 0; k < list.size(); k++) {
-                        if(list.get(k) == 0){
+                        if (list.get(k) == 0) {
                             unentschieden++;
                         }
-                        if(list.get(k) == 1){
+                        if (list.get(k) == 1) {
                             siegePlayer1++;
                         }
-                        if(list.get(k) == -1){
+                        if (list.get(k) == -1) {
                             siegePlayer2++;
                         }
                     }

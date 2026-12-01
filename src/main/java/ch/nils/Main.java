@@ -1,10 +1,10 @@
 package ch.nils;
 
-import ch.nils.NeuralNetwork.NeuralNetwork;
-import ch.nils.Players.AlphaBetaV6Player;
-import ch.nils.Players.NNExtendAslongTakingV1Player;
-import ch.nils.Players.Player;
-import ch.nils.Tools.Partie;
+import ch.nils.nn.NeuralNetwork;
+import ch.nils.players.AlphaBetaV6Player;
+import ch.nils.players.NNExtendAslongTakingV1Player;
+import ch.nils.players.Player;
+import ch.nils.tools.Partie;
 
 import java.io.File;
 import java.io.IOException;
@@ -25,13 +25,13 @@ public class Main {
         int siegePlayer1 = 0;
         int siegePlayer2 = 0;
         for (int i = 0; i < list.size(); i++) {
-            if(list.get(i) == 0){
+            if (list.get(i) == 0) {
                 unentschieden++;
             }
-            if(list.get(i) == 1){
+            if (list.get(i) == 1) {
                 siegePlayer1++;
             }
-            if(list.get(i) == -1){
+            if (list.get(i) == -1) {
                 siegePlayer2++;
             }
         }
