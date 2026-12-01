@@ -14,16 +14,17 @@ public class NnTrainer {
         int score = 21;
         int[] layers = {773, 32, 32, 1};
         Random random = new Random();
-        Player gegner = new ExtendAslongTakingV1Player(1,random.nextLong());
+        //Wichtig: gegner muss im coder unten geändert werden.
+        //Player gegner = new ExtendAslongTakingV1Player(1,random.nextLong());
         double passabilityToMutate = 0.01;
         int wieVieleSchichtenTiefTrenieren = 1;
 
-        generateTwentyTwentyTwentyTwentyTwentyButWithDepthN(score, layers, gegner, wieVieleSchichtenTiefTrenieren);
+        generateTwentyTwentyTwentyTwentyTwentyButWithDepthN(score, layers, wieVieleSchichtenTiefTrenieren);
         //generateTwentyTwentyTwentyTwentyTwenty(score, layers, gegner);
         //generateWithwarscheinlichkeit(score,layers,passabilityToMutate,gegner);
     }
 
-    static void generateTwentyTwentyTwentyTwentyTwentyButWithDepthN(int score, int[] layers, Player gegner, int deepnes) throws IOException {
+    static void generateTwentyTwentyTwentyTwentyTwentyButWithDepthN(int score, int[] layers, int deepnes) throws IOException {
         ArrayList<NeuralNetwork> neuralNetworksArray = new ArrayList<>();
         File[] ordners = new File("Models/allDiffrentLayers/" + Arrays.toString(layers) + "/").listFiles(File::isDirectory);
         int generation = 0;
@@ -41,7 +42,7 @@ public class NnTrainer {
         }
 
         while (true) {
-
+            long seedDieseGeneration = new Random().nextLong();
 
             if (!(generation == 0)) {
                 while (neuralNetworksArray.size() < 100) {
@@ -103,7 +104,7 @@ public class NnTrainer {
 
             neuralNetworksArray.parallelStream().forEach(element -> {
                 element.generationErhöhen();
-                element.setScore(Partie.nnPartieSpielenLassen(new NNExtendAslongTakingV1Player(deepnes, element), gegner, 40, score));
+                element.setScore(Partie.nnPartieSpielenLassen(new NNExtendAslongTakingV1Player(deepnes, element), new ExtendAslongTakingV1Player(1, seedDieseGeneration), 40, score));
             });
             neuralNetworksArray.sort(Comparator.comparingDouble(NeuralNetwork::getScore).reversed());
 
@@ -127,7 +128,7 @@ public class NnTrainer {
             System.out.println("Generation: " + generation + "; Score, des besten: " + neuralNetworksArray.getFirst().getScore() + "; Maximum: " + (score * 60) + "; Minimum:" + (-score * 20) + "; Mit so viel Punkten zum nächsten Bot: " + (score * 40 * 0.75) + "; Durchschnitt der besten 20: " + averideg + ";");
         }
     }
-
+    /*
     static void generateWithwarscheinlichkeit(int score, int[] layers, double mutatePossability, Player gegner) throws IOException {
         ArrayList<NeuralNetwork> neuralNetworksArray = new ArrayList<>();
         File[] ordners = new File("Models/allDiffrentLayers/" + Arrays.toString(layers) + "/").listFiles(File::isDirectory);
@@ -189,7 +190,7 @@ public class NnTrainer {
         }
     }
 
-    static void generateTwentyTwentyTwentyTwentyTwenty(int score, int[] layers, Player gegner) throws IOException {
+    static void generateTwentyTwentyTwentyTwentyTwenty(int score, int[] layers) throws IOException {
         ArrayList<NeuralNetwork> neuralNetworksArray = new ArrayList<>();
         File[] ordners = new File("Models/allDiffrentLayers/" + Arrays.toString(layers) + "/").listFiles(File::isDirectory);
         int generation = 0;
@@ -269,7 +270,7 @@ public class NnTrainer {
 
             neuralNetworksArray.parallelStream().forEach(element -> {
                 element.generationErhöhen();
-                element.setScore(Partie.nnPartieSpielenLassen(new NNPlayer(element), gegner, 40, score));
+                element.setScore(Partie.nnPartieSpielenLassen(new NNPlayer(element),new ExtendAslongTakingV1Player(1, seedDieseGeneration), 40, score));
             });
             neuralNetworksArray.sort(Comparator.comparingDouble(NeuralNetwork::getScore).reversed());
 
@@ -293,7 +294,7 @@ public class NnTrainer {
             System.out.println("Generation: " + generation + "; Score, des besten: " + neuralNetworksArray.getFirst().getScore() + "; Maximum: " + (score * 60) + "; Minimum:" + (-score * 20) + "; Mit so viel Punkten zum nächsten Bot: " + (score * 40 * 0.75) + "; Durchschnitt der besten 20: " + averideg + ";");
         }
     }
-
+    */
     private static ArrayList<NeuralNetwork> makeNewRandom(int[] layers) {
 
         ArrayList<NeuralNetwork> nNs = new ArrayList<>();

@@ -10,11 +10,12 @@ import java.util.Random;
 
 public class AlphaBetaV6Player extends Player {
     private final int deepness;
-
+    private Random random;
     public AlphaBetaV6Player(int deepnes) {
         this.deepness = deepnes;
         Random randTemp = new Random();
         this.seedForRandom = randTemp.nextLong();
+        this.random = new Random(seedForRandom);
     }
 
     private long wieVieleHelfer = 0;
@@ -23,6 +24,7 @@ public class AlphaBetaV6Player extends Player {
     public AlphaBetaV6Player(long seedForRandom, int deepness) {
         this.seedForRandom = seedForRandom;
         this.deepness = deepness;
+        this.random = new Random(seedForRandom);
     }
 
     record zugMitWertung(Move zug, int bewertung) {
@@ -31,7 +33,6 @@ public class AlphaBetaV6Player extends Player {
 
     @Override
     public Move chooseMove(Board board) {
-        Random random = new Random(seedForRandom);
         List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
         Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
         for (int i = 0; i < tempMoves.length; i++) {
