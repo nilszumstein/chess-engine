@@ -1,7 +1,7 @@
 package ch.nils;
 
 
-import ch.nils.OldPlayersNoMoreUpdates.NNPlayer;
+import ch.nils.Archive.NNPlayer;
 
 import java.io.File;
 import java.io.IOException;
@@ -13,7 +13,8 @@ public class NnTrainer {
     static void main(String[] args) throws IOException {
         int score = 21;
         int[] layers = {773, 32, 32, 1};
-        Player gegner = new ExtendAslongTakingV1Player(1);
+        Random random = new Random();
+        Player gegner = new ExtendAslongTakingV1Player(1,random.nextLong());
         double passabilityToMutate = 0.01;
         int wieVieleSchichtenTiefTrenieren = 1;
 

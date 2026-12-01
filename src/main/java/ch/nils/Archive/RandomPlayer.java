@@ -1,12 +1,13 @@
-package ch.nils;
+package ch.nils.Archive;
 
+import ch.nils.Player;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.move.Move;
 
 import java.util.List;
 import java.util.Random;
 
-public class RandomPlayer extends Player{
+public class RandomPlayer extends Player {
     Random random = new Random();
 
 

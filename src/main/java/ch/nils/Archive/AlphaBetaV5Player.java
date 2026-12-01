@@ -1,4 +1,4 @@
-package ch.nils.OldPlayersNoMoreUpdates;
+package ch.nils.Archive;
 
 import ch.nils.AlphaBetaV1Player;
 import ch.nils.Bewertung;

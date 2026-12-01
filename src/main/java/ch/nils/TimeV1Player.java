@@ -12,9 +12,18 @@ public class TimeV1Player extends Player{
     private final int time;
     public TimeV1Player(int time) {
         this.time = time;
+        Random rand = new Random();
+        this.seed = rand.nextLong();
     }
     private long wieVieleHelfer = 0;
+
+    public TimeV1Player(long seed, int time) {
+        this.seed = seed;
+        this.time = time;
+    }
+
     record zugMitWertung(Move zug, int bewertung) {}
+    private long seed;
 
 
     @Override
@@ -35,7 +44,7 @@ public class TimeV1Player extends Player{
 
 
     public Move bestMoveInTime(Board board, int deepness) {
-        Random random = new Random();
+        Random random = new Random(seed);
         List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
         Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
         for (int i = 0; i < tempMoves.length; i++) {

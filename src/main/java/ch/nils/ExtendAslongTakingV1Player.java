@@ -12,14 +12,23 @@ public class ExtendAslongTakingV1Player extends Player{
     private final int deepness;
     public ExtendAslongTakingV1Player(int deepnes) {
         this.deepness = deepnes;
+        Random randTemp = new Random();
+        this.seed = randTemp.nextLong();
     }
     private long wieVieleHelfer = 0;
+    private long seed;
+
+    public ExtendAslongTakingV1Player(int deepness, long seed) {
+        this.deepness = deepness;
+        this.seed = seed;
+    }
+
     record zugMitWertung(Move zug, int bewertung) {}
 
 
     @Override
     public Move chooseMove(Board board) {
-        Random random = new Random();
+        Random random = new Random(seed);
         List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
         Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
         for (int i = 0; i < tempMoves.length; i++) {
