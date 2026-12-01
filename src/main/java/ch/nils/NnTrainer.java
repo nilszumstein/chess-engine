@@ -100,8 +100,8 @@ public class NnTrainer {
                 neuralNetworksArray.get(i).setBias(biases);
                 neuralNetworksArray.get(i).setHowGeneratet("Kreuzung der Eltern");
             }
-            double[] zwispeiscore = {0,0,0,0,0,0};
-            if (!(generation == 0)) {
+            double[] zwispeiscore = new double[20];
+            if (1 < generation) {
                 zwispeiscore = new double[20];
                 for (int i = 0; i < 20; i++) {
                     zwispeiscore[i] = neuralNetworksArray.get(i).getScore();
@@ -111,7 +111,7 @@ public class NnTrainer {
                 element.generationErhöhen();
                 element.setScore((Partie.nnPartieSpielenLassen(new NNExtendAslongTakingV1Player(deepnes, element), new ExtendAslongTakingV1Player(1, seedDieseGeneration), 40, score)));
             });
-            if (!(generation == 0)) {
+            if ((1 < generation) {
                 for (int i = 0; i < 20; i++) {
                     neuralNetworksArray.get(i).setScore((neuralNetworksArray.get(i).getScore() + zwispeiscore[i]) / 2);
                 }
