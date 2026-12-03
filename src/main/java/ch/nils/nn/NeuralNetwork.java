@@ -242,14 +242,22 @@ public class NeuralNetwork {
     }
 
     public weigthsUndBiases getGradiant(float[] eingabe, float[] ziel){
-        ArrayList<ArrayList<Float>> neurons = new ArrayList<ArrayList<Float>>();
+        ArrayList<Float[]> neuronsActualValue = new ArrayList<>();
+        ArrayList<Float[]> neuronsRelativeStrength = new ArrayList<>();
         ArrayList<float[][]> gradiantsOfWeigths = new ArrayList<>();
         ArrayList<float[]> gradiantsOfBiases = new ArrayList<>();
-        float derivative = 0.01F;
+        float derivative = 0.001F;
         final float originalCost = costRechner(eingabe, ziel);
         float zwispeicost;
         float[] layerdiegeradeangeschautwird;
+        for (int i = 0; i < layers.length; i++) {
+            neuronsActualValue.add(new Float[layers[i]]);
+            neuronsRelativeStrength.add(new Float[layers[i]]);
+        }
 
+        for (int i = 0; i < layers.length; i++) {
+
+        }
         //hier kommt der code um diese Sachen zu füllen.
 
         /*
