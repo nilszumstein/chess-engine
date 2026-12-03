@@ -30,7 +30,7 @@ public class NNPlayer extends Player {
         Side werBinIch = board.getSideToMove();
         for (int i = 0; i < alleZmöglichenZüge.size(); i++) {
             board.doMove(alleZmöglichenZüge.get(i));
-            wieGutIstWasMitZug.add(new zugMitWertung(alleZmöglichenZüge.get(i), nn.howGoodIsBoard(BoardAsNumber.boardAsNumber(board))));
+            wieGutIstWasMitZug.add(new zugMitWertung(alleZmöglichenZüge.get(i), nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]));
             board.undoMove();
         }
         if (werBinIch == Side.WHITE) {

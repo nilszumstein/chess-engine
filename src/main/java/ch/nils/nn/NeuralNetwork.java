@@ -103,7 +103,7 @@ public class NeuralNetwork {
         this.generation++;
     }
 
-    public float howGoodIsBoard(float[] bitboard) {
+    public float[] vorwertsRechnen(float[] bitboard) {
         float[] zwispeiLayer1 = bitboard;
         float[] zwispeiLayer2;
         for (int i = 0; i < weights.size(); i++) {
@@ -121,7 +121,7 @@ public class NeuralNetwork {
             }
             zwispeiLayer1 = zwispeiLayer2;
         }
-        return zwispeiLayer1[0];
+        return zwispeiLayer1;
     }
 
     public void gewichteBiaseLeichtVerändern(double warscheinlichkeitZuMutieren) {
@@ -225,7 +225,7 @@ public class NeuralNetwork {
         this.bias = bias;
     }
 
-    public String getHowGeneratet() {
+    public String getHowGenerated() {
         return howGeneratet;
     }
 
