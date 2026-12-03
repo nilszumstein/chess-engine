@@ -10,12 +10,11 @@ import java.util.Random;
 public class NeuralNetwork {
     private List<float[][]> weights;
     private List<float[]> bias;
-
-
     private int[] layers;
     private double score;
     private int generation;
     private String howGeneratet = "ungeändert";
+    public record weigthsUndBiases (List<float[][]> weigths, List<float[]> biases) {}
 
 
     public NeuralNetwork(File file) {
@@ -231,5 +230,65 @@ public class NeuralNetwork {
 
     public void setHowGeneratet(String howGeneratet) {
         this.howGeneratet = howGeneratet;
+    }
+
+    public float costRechner(float[] eingabe, float[] ziel){
+        float[] erhaltenesErgebnis = this.vorwertsRechnen(eingabe);
+        float ergebniss = 0;
+        for (int i = 0; i < ziel.length; i++) {
+            ergebniss = ergebniss + (erhaltenesErgebnis[i] - ziel[i]) * (erhaltenesErgebnis[i] - ziel[i]);
+        }
+        return ergebniss;
+    }
+
+    public weigthsUndBiases getGradiant(float[] eingabe, float[] ziel){
+        ArrayList<ArrayList<Float>> neurons = new ArrayList<ArrayList<Float>>();
+        ArrayList<float[][]> gradiantsOfWeigths = new ArrayList<>();
+        ArrayList<float[]> gradiantsOfBiases = new ArrayList<>();
+        float derivative = 0.01F;
+        final float originalCost = costRechner(eingabe, ziel);
+        float zwispeicost;
+        float[] layerdiegeradeangeschautwird;
+
+        //hier kommt der code um diese Sachen zu füllen.
+
+        /*
+        Als erstes muss ich bei den neuronen von der Letzten schicht berechnen, wie fest sie die cost beeinflussen, und das auch speichern in der letzten schicht von neurons.
+        layerdiegeradeangeschautwird = new float[layers.getlast]
+        fori layers.getlast{
+        letztereie[i] = letztereie[i] + derivative
+        zwispeicost = costrechner(eingabe, ziel)
+        letztereie[i] = letztereie[i] - derivative
+        layerdiegeradeangeschautwird[i] = (zwispeicost - originalcost) / derivative
+        }
+        neuronst.set(layers.length - 1, ArraylistvalueOf(layerdiegeradeangeschautwird))
+        jetzt haben wir heir erreicht, dass die letzte leyer gefüllt ist, mit wie fest jedes neuron die cost beeinflusst, so das das wie jede andere schicht später auch ist.
+
+
+
+
+        }
+
+
+
+        fori layers.length - 1{
+
+
+        }
+
+
+
+
+         */
+
+
+
+
+
+
+
+        return new weigthsUndBiases(gradiantsOfWeigths, gradiantsOfBiases);
+
+
     }
 }
