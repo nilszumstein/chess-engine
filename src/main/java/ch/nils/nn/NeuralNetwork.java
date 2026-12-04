@@ -102,8 +102,8 @@ public class NeuralNetwork {
         this.generation++;
     }
 
-    public float[] vorwertsRechnen(float[] bitboard) {
-        float[] zwispeiLayer1 = bitboard;
+    public float[] vorwertsRechnen(float[] inputFloats) {
+        float[] zwispeiLayer1 = inputFloats;
         float[] zwispeiLayer2;
         for (int i = 0; i < weights.size(); i++) {
             zwispeiLayer2 = new float[layers[i + 1]];
@@ -243,7 +243,7 @@ public class NeuralNetwork {
 
     public weigthsUndBiases getGradiant(float[] eingabe, float[] ziel){
         ArrayList<float[]> neuronsActualValue = new ArrayList<>();
-        ArrayList<Float[]> neuronsRelativeStrength = new ArrayList<>();
+        ArrayList<float[]> neuronsRelativeStrength = new ArrayList<>();
         ArrayList<float[][]> gradiantsOfWeigths = new ArrayList<>();
         ArrayList<float[]> gradiantsOfBiases = new ArrayList<>();
         float derivative = 0.001F;
@@ -252,8 +252,7 @@ public class NeuralNetwork {
         float[] layerdiegeradeangeschautwird;
         float cost = 0f;
         for (int i = 0; i < layers.length; i++) {
-            neuronsActualValue.add(new float[layers[i]]);
-            neuronsRelativeStrength.add(new Float[layers[i]]);
+            neuronsRelativeStrength.add(new float[layers[i]]);
         }
         float[] zwispeiLayer1 = eingabe;
         float[] zwispeiLayer2;
@@ -276,12 +275,11 @@ public class NeuralNetwork {
         }
 
 
-        //Schritt 1 von den hintersten neuronen die relative Stärke berechnen, auserhalb der For schleife, so dass ich diese Schicht nacher wie jede andere behandeln kann.
         for (int i = 0; i < layers[layers.length - 1]; i++) {
             neuronsActualValue.get(layers.length - 1)[i] = neuronsActualValue.get(layers.length - 1)[i] + derivative;
             cost = 0f;
             for (int j = 0; j < neuronsActualValue.get(layers.length - 1).length; j++) {
-                cost = cost + ((ziel[i] - neuronsActualValue.getLast()[i]) * neuronsActualValue.getLast()[i]);
+                cost = cost + ((ziel[i] - neuronsActualValue.getLast()[i]) * (ziel[i] - neuronsActualValue.getLast()[i]));
             }
             neuronsActualValue.get(layers.length - 1)[i] = neuronsActualValue.get(layers.length - 1)[i] - derivative;
             neuronsRelativeStrength.getLast()[i] = (cost - originalCost) / derivative;
