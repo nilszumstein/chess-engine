@@ -242,7 +242,7 @@ public class NeuralNetwork {
     }
 
     public weigthsUndBiases getGradiant(float[] eingabe, float[] ziel){
-        ArrayList<Float[]> neuronsActualValue = new ArrayList<>();
+        ArrayList<float[]> neuronsActualValue = new ArrayList<>();
         ArrayList<Float[]> neuronsRelativeStrength = new ArrayList<>();
         ArrayList<float[][]> gradiantsOfWeigths = new ArrayList<>();
         ArrayList<float[]> gradiantsOfBiases = new ArrayList<>();
@@ -250,44 +250,52 @@ public class NeuralNetwork {
         final float originalCost = costRechner(eingabe, ziel);
         float zwispeicost;
         float[] layerdiegeradeangeschautwird;
+        float cost = 0f;
         for (int i = 0; i < layers.length; i++) {
-            neuronsActualValue.add(new Float[layers[i]]);
+            neuronsActualValue.add(new float[layers[i]]);
             neuronsRelativeStrength.add(new Float[layers[i]]);
         }
-
-        for (int i = 0; i < layers.length; i++) {
-
-        }
-        //hier kommt der code um diese Sachen zu füllen.
-
-        /*
-        Als erstes muss ich bei den neuronen von der Letzten schicht berechnen, wie fest sie die cost beeinflussen, und das auch speichern in der letzten schicht von neurons.
-        layerdiegeradeangeschautwird = new float[layers.getlast]
-        fori layers.getlast{
-        letztereie[i] = letztereie[i] + derivative
-        zwispeicost = costrechner(eingabe, ziel)
-        letztereie[i] = letztereie[i] - derivative
-        layerdiegeradeangeschautwird[i] = (zwispeicost - originalcost) / derivative
-        }
-        neuronst.set(layers.length - 1, ArraylistvalueOf(layerdiegeradeangeschautwird))
-        jetzt haben wir heir erreicht, dass die letzte leyer gefüllt ist, mit wie fest jedes neuron die cost beeinflusst, so das das wie jede andere schicht später auch ist.
-
-
-
-
+        float[] zwispeiLayer1 = eingabe;
+        float[] zwispeiLayer2;
+        neuronsActualValue.add(zwispeiLayer1);
+        for (int i = 0; i < weights.size(); i++) {
+            zwispeiLayer2 = new float[layers[i + 1]];
+            for (int j = 0; j < layers[i]; j++) {
+                if (zwispeiLayer1[j] == 0) {
+                } else {
+                    for (int k = 0; k < layers[i + 1]; k++) {
+                        zwispeiLayer2[k] = zwispeiLayer2[k] + weights.get(i)[j][k] * zwispeiLayer1[j];
+                    }
+                }
+            }
+            for (int j = 0; j < layers[i + 1]; j++) {
+                zwispeiLayer2[j] = (float) (1 / (1 + Math.exp(-(zwispeiLayer2[j] + bias.get(i)[j]))));
+            }
+            neuronsActualValue.add(zwispeiLayer2);
+            zwispeiLayer1 = zwispeiLayer2;
         }
 
 
-
-        fori layers.length - 1{
-
-
+        //Schritt 1 von den hintersten neuronen die relative Stärke berechnen, auserhalb der For schleife, so dass ich diese Schicht nacher wie jede andere behandeln kann.
+        for (int i = 0; i < layers[layers.length - 1]; i++) {
+            neuronsActualValue.get(layers.length - 1)[i] = neuronsActualValue.get(layers.length - 1)[i] + derivative;
+            cost = 0f;
+            for (int j = 0; j < neuronsActualValue.get(layers.length - 1).length; j++) {
+                cost = cost + ((ziel[i] - neuronsActualValue.getLast()[i]) * neuronsActualValue.getLast()[i]);
+            }
+            neuronsActualValue.get(layers.length - 1)[i] = neuronsActualValue.get(layers.length - 1)[i] - derivative;
+            neuronsRelativeStrength.getLast()[i] = (cost - originalCost) / derivative;
         }
 
 
+        for (int i = layers.length - 2; i >= 0; i--) {
+            //Zuerst muss ich die Biase von schicht i die gewichtikeit berechnen.
 
+            //Nacher die gewichte der Schicht i die strength berechnen
 
-         */
+            //Nacher die nächsten neuronen die gewichtigkeit berechnen.
+
+        }
 
 
 
