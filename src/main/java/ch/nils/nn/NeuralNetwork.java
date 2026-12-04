@@ -244,8 +244,8 @@ public class NeuralNetwork {
     public weigthsUndBiases getGradiant(float[] eingabe, float[] ziel){
         ArrayList<float[]> neuronsActualValue = new ArrayList<>();
         ArrayList<float[]> neuronsRelativeStrength = new ArrayList<>();
-        ArrayList<float[][]> gradiantsOfWeigths = new ArrayList<>();
-        ArrayList<float[]> gradiantsOfBiases = new ArrayList<>();
+        List<float[][]> gradiantsOfWeigths = weights;
+        List<float[]> gradiantsOfBiases = bias;
         float derivative = 0.001F;
         final float originalCost = costRechner(eingabe, ziel);
         float zwispeicost;
@@ -286,9 +286,10 @@ public class NeuralNetwork {
         }
 
 
-        for (int i = layers.length - 2; i >= 0; i--) {
-            //Zuerst muss ich die Biase von schicht i die gewichtikeit berechnen.
-
+        for (int i = layers.length - 1; i > 0; i--) {
+            for (int j = 0; j < layers[layers.length - 1]; j++) {
+                gradiantsOfBiases.get(i - 1)[j] = (float) (((1 / (1 + Math.exp(-(Math.log(neuronsActualValue.get(i)[j] / (1 - neuronsActualValue.get(i)[j])) + derivative)))) - neuronsActualValue.get(i)[j]) / derivative) * neuronsRelativeStrength.get(i)[j];
+            }
             //Nacher die gewichte der Schicht i die strength berechnen
 
             //Nacher die nächsten neuronen die gewichtigkeit berechnen.
