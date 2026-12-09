@@ -339,7 +339,7 @@ public class NeuralNetwork {
                 for (int j = 0; j < layers[i - 1]; j++) {
                     float zusammen = 0;
                     for (int k = 0; k < layers[i]; k++) {
-                        zusammen = zusammen + gradiantsOfWeigths.get(i - 1)[j][k] * gradiantsOfBiases.get(i - 1)[k];
+                        zusammen = zusammen + weights.get(i - 1)[j][k] * gradiantsOfBiases.get(i - 1)[k];
                     }
                     neuronsRelativeStrength.get(i - 1)[j] = zusammen;
                 }
