@@ -244,8 +244,8 @@ public class NeuralNetwork {
     public weigthsUndBiases getGradiant(float[] eingabe, float[] ziel){
         ArrayList<float[]> neuronsActualValue = new ArrayList<>();
         ArrayList<float[]> neuronsRelativeStrength = new ArrayList<>();
-        List<float[][]> gradiantsOfWeigths = weights;
-        List<float[]> gradiantsOfBiases = bias;
+        List<float[][]> gradiantsOfWeigths = List.copyOf(weights);
+        List<float[]> gradiantsOfBiases = List.copyOf(bias);
         float derivative = 0.001F;
         final float originalCost = costRechner(eingabe, ziel);
         float zwispeicost;
@@ -278,7 +278,7 @@ public class NeuralNetwork {
             neuronsActualValue.get(layers.length - 1)[i] = neuronsActualValue.get(layers.length - 1)[i] + derivative;
             cost = 0f;
             for (int j = 0; j < neuronsActualValue.get(layers.length - 1).length; j++) {
-                cost = cost + ((ziel[i] - neuronsActualValue.getLast()[i]) * (ziel[i] - neuronsActualValue.getLast()[i]));
+                cost = cost + ((ziel[j] - neuronsActualValue.getLast()[j]) * (ziel[j] - neuronsActualValue.getLast()[j]));
             }
             neuronsActualValue.get(layers.length - 1)[i] = neuronsActualValue.get(layers.length - 1)[i] - derivative;
             neuronsRelativeStrength.getLast()[i] = (cost - originalCost) / derivative;
@@ -286,7 +286,7 @@ public class NeuralNetwork {
 
 
         for (int i = layers.length - 1; i > 0; i--) {
-            for (int j = 0; j < layers[layers.length - 1]; j++) {
+            for (int j = 0; j < layers[i]; j++) {
                 gradiantsOfBiases.get(i - 1)[j] = (float) (((1 / (1 + Math.exp(-(Math.log(neuronsActualValue.get(i)[j] / (1 - neuronsActualValue.get(i)[j])) + derivative)))) - neuronsActualValue.get(i)[j]) / derivative) * neuronsRelativeStrength.get(i)[j];
             }
             //./////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -294,7 +294,7 @@ public class NeuralNetwork {
             float[] original = neuronsActualValue.get(i);
             for (int j = 0; j < layers[i - 1]; j++) {
                 for (int k = 0; k < layers[i]; k++) {
-                    weights.get(i)[j][k] = weights.get(i)[j][k] + derivative;
+                    weights.get(i - 1)[j][k] = weights.get(i - 1)[j][k] + derivative;
                 }
 
                 zwispeiLayer1 = neuronsActualValue.get(i - 1);
@@ -306,7 +306,7 @@ public class NeuralNetwork {
                     for (int l = 0; l < zwispeiLayer1.length; l++) {
                         zwispei = zwispei + zwispeiLayer1[l] * weights.get(i - 1)[l][k];
                     }
-                    zwispeiLayer2[k] = (float) (1 / ( 1 + Math.exp(-(zwispei * bias.get(i - 1)[k]))));
+                    zwispeiLayer2[k] = (float) (1 / ( 1 + Math.exp(-(zwispei + bias.get(i - 1)[k]))));
                 }
 
 
@@ -327,12 +327,11 @@ public class NeuralNetwork {
 
             if(i != 1) {
                 for (int j = 0; j < layers[i - 1]; j++) {
-                    float averidge;
+                    float zusammen = 0;
                     for (int k = 0; k < layers[i]; k++) {
-                        averidge = averidge + gradiantsOfWeigths.get(i - 1)[j][k];
+                        zusammen = zusammen + gradiantsOfWeigths.get(i - 1)[j][k];
                     }
-                    averidge = averidge / layers[i];
-                    neuronsRelativeStrength.get(i - 1)[j] = averidge;
+                    neuronsRelativeStrength.get(i - 1)[j] = zusammen;
                 }
             }
         }
