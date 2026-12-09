@@ -249,7 +249,6 @@ public class NeuralNetwork {
         float derivative = 0.001F;
         final float originalCost = costRechner(eingabe, ziel);
         float zwispeicost;
-        float[] layerdiegeradeangeschautwird;
         float cost = 0f;
         for (int i = 0; i < layers.length; i++) {
             neuronsRelativeStrength.add(new float[layers[i]]);
@@ -290,10 +289,30 @@ public class NeuralNetwork {
             for (int j = 0; j < layers[layers.length - 1]; j++) {
                 gradiantsOfBiases.get(i - 1)[j] = (float) (((1 / (1 + Math.exp(-(Math.log(neuronsActualValue.get(i)[j] / (1 - neuronsActualValue.get(i)[j])) + derivative)))) - neuronsActualValue.get(i)[j]) / derivative) * neuronsRelativeStrength.get(i)[j];
             }
-            //Nacher die gewichte der Schicht i die strength berechnen
+            //./////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+            float [] layerdiegeradeangeschautwird = new float[layers[i - 1]];
+            float[] original = neuronsActualValue.get(i);
+            for (int j = 0; j < layers[i - 1]; j++) {
+                for (int k = 0; k < layers[i]; k++) {
+                    weights.get(i)[j][k] = weights.get(i)[j][k] + derivative;
+                }
 
-            //Nacher die nächsten neuronen die gewichtigkeit berechnen.
 
+                //Hier muss der Code hin, um mit dem neuen wheigths die neuronen der schicht i nochmal zu berechnen, die neuen neuronen mit den alten (original ) zu vergleichen, und daraus die wichtikeit der einzelnen wheigts zu berechnen ###Wichtig biase und sigmoid nicht vergessen####
+                //ich muss für jedes einzelne wheigth hat jetzt eine gewichtigung im vergleich zu dem nächsten neuron. das muss ih cjetzt noch multiplizieren, um die gewichtigung im vergelcih zu cost zu berechnen. das trage ich dann ein gradiantOfBiases ein.
+
+
+                for (int k = 0; k < layers[i]; k++) {
+                    weights.get(i)[j][k] = weights.get(i)[j][k] - derivative;
+                }
+            }
+            //.///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+            if(i != 1) {
+                //Nacher die nächsten neuronen die gewichtigkeit berechnen.
+            }
         }
 
 
