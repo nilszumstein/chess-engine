@@ -9,17 +9,24 @@ import java.util.List;
 import java.util.Random;
 
 public class NnTrainer {
+
+
     static final private int deepnesDerTestdatenGenerierung = 3;
     static final private int mengeDerTestdaten = 100000;
     static final private File welchesModell = new File("Models/modernModelStandart/[773, 32, 32, 1]");
     static final private int wieVieledurchläufeProGradientDescent = 100;
-    static final private int wieGrossEinSchritt = 100; //Grosse Zahl = kleiner schritt
-    static final private float wannFortfahren = 0.005f; //Grosse Zahl = kleiner schritt
+    static final private float wieGrossEinSchritt = 0.5f; //Grosse Zahl = kleiner schritt
+    static final private float wannFortfahren = 0.005f;
+    static final private int wieOftWiederhohlenFürèberprüfung = 100;
+
+
+
+
     static Random rand = new Random();
 
 
 
-    record testBeispiel(Board board, float[] bewertung){}
+    record testBeispiel(String fen, float[] bewertung){}
     static NeuralNetwork.weigthsUndBiases weigthsUndBiases;
 
     static void main(String[] args) throws IOException {
@@ -36,7 +43,7 @@ public class NnTrainer {
 
                 for (int i = 0; i < wieVieledurchläufeProGradientDescent; i++) {
                     testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
-                    alleGradienten.add(nn.getGradiant(BoardAsNumber.boardAsNumber(tb.board), tb.bewertung));
+                    alleGradienten.add(nn.getGradiant(tb.fen, tb.bewertung));
                 }
                 for (int i = 0; i < alleGradienten.size(); i++) {
                     for (int j = 0; j < nn.getWeights().size(); j++) {
@@ -48,18 +55,22 @@ public class NnTrainer {
                     }
                     for (int j = 0; j < nn.getBias().size(); j++) {
                         for (int k = 0; k < nn.getBias().get(j).length; k++) {
-                            nn.getBias().get(j)[k] = nn.getBias().get(j)[k] - alleGradienten.get(i).biases().get(j)[k];
+                            nn.getBias().get(j)[k] = nn.getBias().get(j)[k] - alleGradienten.get(i).biases().get(j)[k] / wieGrossEinSchritt;
                         }
                     }
                 }
-                nn.saveNetworkToFile(welchesModell);
-                testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
 
-                if(nn.costRechner(BoardAsNumber.boardAsNumber(tb.board), tb.bewertung) < wannFortfahren){
+                float zwispei = 0f;
+                for (int i = 0; i < wieOftWiederhohlenFürèberprüfung; i++) {
+                    testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
+                    zwispei = zwispei + nn.costRechner(tb.fen, tb.bewertung);
+                }
+                zwispei = zwispei / wieOftWiederhohlenFürèberprüfung;
+                if(zwispei < wannFortfahren){
                     wiederhohlen = false;
                 }
-
             }
+            nn.saveNetworkToFile(welchesModell);
         }
     }
 
