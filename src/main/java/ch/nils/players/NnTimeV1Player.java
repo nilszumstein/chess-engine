@@ -132,9 +132,9 @@ public class NnTimeV1Player extends Player {
         }
         if (zuegeDieFressen.isEmpty()) {
             if(board.getSideToMove() == Side.WHITE){
-                return (nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  − 0.5) * 2000;
+                return (int) ((nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  - 0.5) * 2000);
             }else{
-                return (nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  − 0.5) * 2000;
+                return (int) -((nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  - 0.5) * 2000);
             }
         }
         zuegeDieFressen.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
@@ -143,9 +143,9 @@ public class NnTimeV1Player extends Player {
         }
         int baseline = Bewertung.material(board, board.getSideToMove());
         if(board.getSideToMove() == Side.WHITE){
-            baseline = (nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  − 0.5) * 2000;
+            baseline = (int) ((nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  - 0.5) * 2000);
         }else{
-            baseline = (nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  − 0.5) * 2000;
+            baseline = -(int) ((nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  - 0.5) * 2000);
         }
 
         if (baseline >= obergrenze) {

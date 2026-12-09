@@ -76,10 +76,11 @@ public class NnAlphaBetaV6Player extends Player {
         }
         if (deepness == 0) {
             if(board.getSideToMove() == Side.WHITE){
-                return (nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  − 0.5) * 2000;
+                return (int) ((nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  - 0.5) * 2000);
             }else{
-                return (nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  − 0.5) * 2000;
-            }        }
+                return (int) -((nn.vorwertsRechnen(BoardAsNumber.boardAsNumber(board))[0]  - 0.5) * 2000);
+            }
+        }
         Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
         List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
         for (int i = 0; i < tempMoves.length; i++) {

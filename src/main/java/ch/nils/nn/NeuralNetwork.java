@@ -73,7 +73,7 @@ public class NeuralNetwork {
         }
     }
 
-    void saveNetworkToFile(File file) throws IOException {
+    public void saveNetworkToFile(File file) throws IOException {
         Files.createDirectories(Path.of(file.getParent()));
         try (DataOutputStream stream = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(file)))) {
             stream.writeDouble(score);

@@ -1,6 +1,10 @@
 package ch.nils.nn;
 
+import ch.nils.players.ExtendAslongTakingV1Player;
+import ch.nils.players.RandomPlayer;
+import ch.nils.tools.Bewertung;
 import com.github.bhlangonijr.chesslib.Board;
+import com.github.bhlangonijr.chesslib.Side;
 
 import java.io.File;
 import java.io.IOException;
@@ -43,7 +47,7 @@ public class NnTrainer {
 
                 for (int i = 0; i < wieVieledurchläufeProGradientDescent; i++) {
                     testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
-                    alleGradienten.add(nn.getGradiant(tb.fen, tb.bewertung));
+                    alleGradienten.add(nn.getGradiant(fenZuZahlen(tb.fen), tb.bewertung));
                 }
                 for (int i = 0; i < alleGradienten.size(); i++) {
                     for (int j = 0; j < nn.getWeights().size(); j++) {
@@ -63,7 +67,7 @@ public class NnTrainer {
                 float zwispei = 0f;
                 for (int i = 0; i < wieOftWiederhohlenFürèberprüfung; i++) {
                     testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
-                    zwispei = zwispei + nn.costRechner(tb.fen, tb.bewertung);
+                    zwispei = zwispei + nn.costRechner(fenZuZahlen(tb.fen), tb.bewertung);
                 }
                 zwispei = zwispei / wieOftWiederhohlenFürèberprüfung;
                 if(zwispei < wannFortfahren){
@@ -75,8 +79,36 @@ public class NnTrainer {
     }
 
     private static testBeispiel[] trainingsdatenGenerator(int deepnesDerTestdatenGenerierung, int mengeDerTestdaten, NeuralNetwork nn) {
-        //hier muss ih den code für die Trainingsbeispielee schreiben
-    }
+        ArrayList<testBeispiel> testBeispiel = new ArrayList<>();
 
+        if(nn.getGeneration() == 0){
+            while(testBeispiel.size() < mengeDerTestdaten){
+                Board board = new Board();
+                ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(3);
+                for (int i = 0; i < 8; i++) {
+                    board.doMove(new RandomPlayer().chooseMove(board));
+                }
+                while(board.isMated() == false){
+                    board.doMove(testplayer.chooseMove(board));
+                    Bewertung.material(board, Side.WHITE);
+
+                }
+
+
+            }
+        }
+        while(testBeispiel.size() < mengeDerTestdaten){
+
+
+
+        }
+
+        return null;
+    }
+    static float[] fenZuZahlen(String fen) {
+        Board board = new Board();
+        board.loadFromFen(fen);
+        return BoardAsNumber.boardAsNumber(board);
+    }
 
 }

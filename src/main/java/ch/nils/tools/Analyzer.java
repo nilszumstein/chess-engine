@@ -1,4 +1,4 @@
-package ch.nils;
+package ch.nils.tools;
 
 import ch.nils.nn.NeuralNetwork;
 
