@@ -297,7 +297,22 @@ public class NeuralNetwork {
                     weights.get(i)[j][k] = weights.get(i)[j][k] + derivative;
                 }
 
+                zwispeiLayer1 = neuronsActualValue.get(i - 1);
+                zwispeiLayer2 = new float[layers[i]];
 
+
+                for (int k = 0; k < zwispeiLayer2.length; k++) {
+                    float zwispei = 0;
+                    for (int l = 0; l < zwispeiLayer1.length; l++) {
+                        zwispei = zwispei + zwispeiLayer1[l] * weights.get(i - 1)[l][k];
+                    }
+                    zwispeiLayer2[k] = (float) (1 / ( 1 + Math.exp(-(zwispei * bias.get(i - 1)[k]))));
+                }
+
+
+                for (int k = 0; k < zwispeiLayer2.length; k++) {
+                    gradiantsOfWeigths.get(i - 1)[j][k] = (zwispeiLayer2[k] - original[k]) / derivative * neuronsRelativeStrength.get(i)[k];
+                }
                 //Hier muss der Code hin, um mit dem neuen wheigths die neuronen der schicht i nochmal zu berechnen, die neuen neuronen mit den alten (original ) zu vergleichen, und daraus die wichtikeit der einzelnen wheigts zu berechnen ###Wichtig biase und sigmoid nicht vergessen####
                 //ich muss für jedes einzelne wheigth hat jetzt eine gewichtigung im vergleich zu dem nächsten neuron. das muss ih cjetzt noch multiplizieren, um die gewichtigung im vergelcih zu cost zu berechnen. das trage ich dann ein gradiantOfBiases ein.
 
@@ -311,7 +326,14 @@ public class NeuralNetwork {
 
 
             if(i != 1) {
-                //Nacher die nächsten neuronen die gewichtigkeit berechnen.
+                for (int j = 0; j < layers[i - 1]; j++) {
+                    float averidge;
+                    for (int k = 0; k < layers[i]; k++) {
+                        averidge = averidge + gradiantsOfWeigths.get(i - 1)[j][k];
+                    }
+                    averidge = averidge / layers[i];
+                    neuronsRelativeStrength.get(i - 1)[j] = averidge;
+                }
             }
         }
 
