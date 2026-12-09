@@ -120,7 +120,7 @@ Bevor ich weiterprogrammiert habe, habe ich meine Ideen in einer Prinzipien-Date
 ### 7. Speichern, Laden und das erste Training (9.–11. November)
 
 - **Eigenes Dateiformat:** Ein Netz wird binär gespeichert (Score, Generation, Schichten, alle Biases und Gewichte) und kann wieder geladen werden. Später kam noch ein Text-Tag dazu, der zeigt, wie das Netz entstanden ist. Ältere Dateien ohne Tag lassen sich trotzdem noch laden.
-- **`NnTrainer`, Training mit Evolution:** Viele Netze spielen gegen einen Gegner. Die besten überleben, die anderen werden gelöscht. Die Überlebenden werden kopiert und leicht zufällig verändert (mutiert), und dann beginnt die nächste Generation.
+- **`NnTrainerOld`, Training mit Evolution:** Viele Netze spielen gegen einen Gegner. Die besten überleben, die anderen werden gelöscht. Die Überlebenden werden kopiert und leicht zufällig verändert (mutiert), und dann beginnt die nächste Generation.
 - **Score:** Sieg = 1, Remis = ½, Niederlage = 0, gewichtet mit der Stärke des Gegners.
 - **Lizenz** hinzugefügt (CC BY-NC-SA 4.0).
 
