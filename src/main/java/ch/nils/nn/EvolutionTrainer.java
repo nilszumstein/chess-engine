@@ -11,7 +11,7 @@ import java.nio.file.Files;
 import java.util.*;
 
 
-public class NnTrainerOld {
+public class EvolutionTrainer {
     static void main(String[] args) throws IOException {
         int score = 21;
         int[] layers = {773, 32, 32, 1};

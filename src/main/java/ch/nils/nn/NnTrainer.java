@@ -14,7 +14,6 @@ import java.util.Random;
 
 public class NnTrainer {
 
-
     static final private int deepnesDerTestdatenGenerierung = 3;
     static final private int mengeDerTestdaten = 100000;
     static final private File welchesModell = new File("Models/modernModelStandart/[773, 32, 32, 1]");
@@ -96,12 +95,23 @@ public class NnTrainer {
 
 
             }
+        }else{
+            while(testBeispiel.size() < mengeDerTestdaten){
+                Board board = new Board();
+                ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(3);
+                for (int i = 0; i < 8; i++) {
+                    board.doMove(new RandomPlayer().chooseMove(board));
+                }
+                while(board.isMated() == false){
+                    board.doMove(testplayer.chooseMove(board));
+                    Bewertung.material(board, Side.WHITE);
+
+                }
+
+
+            }
         }
-        while(testBeispiel.size() < mengeDerTestdaten){
 
-
-
-        }
 
         return null;
     }

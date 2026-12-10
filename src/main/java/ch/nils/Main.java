@@ -1,9 +1,7 @@
 package ch.nils;
 
 import ch.nils.nn.NeuralNetwork;
-import ch.nils.players.AlphaBetaV6Player;
-import ch.nils.players.NNExtendAslongTakingV1Player;
-import ch.nils.players.Player;
+import ch.nils.players.*;
 import ch.nils.tools.Partie;
 
 import java.io.File;
@@ -18,9 +16,9 @@ import java.util.ArrayList;
 public class Main {
     public static void main(String[] args) throws IOException {
         long start = System.currentTimeMillis();
-        Player player1 = new AlphaBetaV6Player(2);
-        Player player2 = new NNExtendAslongTakingV1Player(2, new NeuralNetwork(new File("Models/allDiffrentLayers/[773, 32, 32, 1]/5045/0")));
-        ArrayList<Integer> list = Partie.partieSpielenLassen(player1, player2, 50);
+        Player player1 = new ManuelPlayer();
+        Player player2 = new ExtendAslongTakingV1Player(7);
+        ArrayList<Integer> list = Partie.partieSpielenLassen(player1, player2, 2);
         int unentschieden = 0;
         int siegePlayer1 = 0;
         int siegePlayer2 = 0;
