@@ -85,13 +85,14 @@ public class NnTrainer {
         if(nn.getGeneration() == 0){
             while(testBeispiele.size() < mengeDerTestdaten){
                 Board board = new Board();
+                ExtendAslongTakingV1Player chooser = new ExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung - 1);
                 ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung);
                 for (int i = 0; i < 8; i++) {
                     board.doMove(new RandomPlayer().chooseMove(board));
                 }
                 int hz = 0;
                 while(!board.isMated() && !board.isDraw() && (hz < 200)){
-                    board.doMove(testplayer.chooseMove(board));
+                    board.doMove(chooser.chooseMove(board));
                     testBeispiele.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                     hz++;
                 }
@@ -99,13 +100,14 @@ public class NnTrainer {
         }else{
             while(testBeispiele.size() < mengeDerTestdaten){
                 Board board = new Board();
+                NNExtendAslongTakingV1Player chooser = new NNExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung - 1, new NeuralNetwork(new File("Models/modernModelStandart/[773, 32, 32, 1]")));
                 NNExtendAslongTakingV1Player testplayer = new NNExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung, new NeuralNetwork(new File("Models/modernModelStandart/[773, 32, 32, 1]")));
                 for (int i = 0; i < 8; i++) {
                     board.doMove(new RandomPlayer().chooseMove(board));
                 }
                 int hz = 0;
                 while(!board.isMated() && !board.isDraw() && (hz < 200)){
-                    board.doMove(testplayer.chooseMove(board));
+                    board.doMove(chooser.chooseMove(board));
                     testBeispiele.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                     hz++;
                 }
