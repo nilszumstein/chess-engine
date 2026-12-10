@@ -46,6 +46,7 @@ public class NnTrainer {
                 ArrayList<NeuralNetwork.weigthsUndBiases> alleGradienten = new ArrayList<>();
 
                 for (int i = 0; i < wieVieledurchläufeProGradientDescent; i++) {
+                    assert trainingsdatein != null;
                     testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
                     alleGradienten.add(nn.getGradiant(fenZuZahlen(tb.fen), tb.bewertung));
                 }
@@ -53,13 +54,13 @@ public class NnTrainer {
                     for (int j = 0; j < nn.getWeights().size(); j++) {
                         for (int k = 0; k < nn.getWeights().get(j).length; k++) {
                             for (int l = 0; l < nn.getWeights().get(j)[k].length; l++) {
-                                nn.getWeights().get(j)[k][l] = nn.getWeights().get(j)[k][l] - alleGradienten.get(i).weigths().get(j)[k][l]  / wieGrossEinSchritt;
+                                nn.getWeights().get(j)[k][l] = nn.getWeights().get(j)[k][l] - alleGradienten.get(i).weigths().get(j)[k][l]  * wieGrossEinSchritt / wieVieledurchläufeProGradientDescent;
                             }
                         }
                     }
                     for (int j = 0; j < nn.getBias().size(); j++) {
                         for (int k = 0; k < nn.getBias().get(j).length; k++) {
-                            nn.getBias().get(j)[k] = nn.getBias().get(j)[k] - alleGradienten.get(i).biases().get(j)[k] / wieGrossEinSchritt;
+                            nn.getBias().get(j)[k] = nn.getBias().get(j)[k] - alleGradienten.get(i).biases().get(j)[k] * wieGrossEinSchritt / wieVieledurchläufeProGradientDescent;
                         }
                     }
                 }
@@ -70,6 +71,7 @@ public class NnTrainer {
                     zwispei = zwispei + nn.costRechner(fenZuZahlen(tb.fen), tb.bewertung);
                 }
                 zwispei = zwispei / wieOftWiederhohlenFürèberprüfung;
+                System.out.println(zwispei);
                 if(zwispei < wannFortfahren){
                     wiederhohlen = false;
                 }
@@ -84,13 +86,13 @@ public class NnTrainer {
         if(nn.getGeneration() == 0){
             while(testBeispiele.size() < mengeDerTestdaten){
                 Board board = new Board();
-                ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(3);
+                ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung);
                 for (int i = 0; i < 8; i++) {
                     board.doMove(new RandomPlayer().chooseMove(board));
                 }
-                while(board.isMated() == false || board.isDraw() == false){
+                while(!board.isMated() && !board.isDraw()){
                     board.doMove(testplayer.chooseMove(board));
-                    testBeispiele.add(board, testplayer.bewerteStellung(board));
+                    testBeispiele.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                 }
             }
         }else{
@@ -100,9 +102,9 @@ public class NnTrainer {
                 for (int i = 0; i < 8; i++) {
                     board.doMove(new RandomPlayer().chooseMove(board));
                 }
-                while(board.isMated() == false || board.isDraw() == false){
+                while(!board.isMated() && !board.isDraw()){
                     board.doMove(testplayer.chooseMove(board));
-                    testBeispiele.add(board, testplayer.bewerteStellung(board));
+                    testBeispiele.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                 }
             }
         }

@@ -50,8 +50,11 @@ public class NNExtendAslongTakingV1Player extends Player {
             board.undoMove();
         }
         zuege.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
-        return zuege.getFirst().bewertung;
-
+        if(Side.WHITE == board.getSideToMove()){
+            return (float) (1 / (1 + Math.exp(-zuege.getFirst().bewertung / 200.0)));
+        }else{
+            return (float) -(1 / (1 + Math.exp(-zuege.getFirst().bewertung / 200.0)));
+        }
     }
 
 
