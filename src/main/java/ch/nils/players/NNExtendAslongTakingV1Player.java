@@ -24,6 +24,37 @@ public class NNExtendAslongTakingV1Player extends Player {
     record zugMitWertung(Move zug, int bewertung) {
     }
 
+    public float bewerteStellung(Board board) {
+        Random random = new Random();
+        if(board.isMated()){
+            return -100000;
+        } else if (board.isDraw()) {
+            return 0;
+        }
+        List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
+        Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
+        for (int i = 0; i < tempMoves.length; i++) {
+            zuege.add(new zugMitWertung(tempMoves[i], 0));
+        }
+        if (1 < deepness) {
+            for (int i = 0; i < zuege.size(); i++) {
+                board.doMove(zuege.get(i).zug);
+                zuege.set(i, new zugMitWertung(zuege.get(i).zug, -meinehelfer(board, 2 - 1, -1000000, 1000000)));
+                board.undoMove();
+            }
+        }
+        zuege.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
+        for (int i = 0; i < zuege.size(); i++) {
+            board.doMove(zuege.get(i).zug);
+            zuege.set(i, new zugMitWertung(zuege.get(i).zug, -meinehelfer(board, deepness - 1, -1000000, 1000000)));
+            board.undoMove();
+        }
+        zuege.sort(Comparator.comparingInt(zugMitWertung::bewertung).reversed());
+        return zuege.getFirst().bewertung;
+
+    }
+
+
 
     @Override
     public Move chooseMove(Board board) {

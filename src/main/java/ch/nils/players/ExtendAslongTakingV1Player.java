@@ -29,8 +29,7 @@ public class ExtendAslongTakingV1Player extends Player {
         this.random = new Random(seed);
     }
 
-    record zugMitWertung(Move zug, int bewertung) {
-    }
+    record zugMitWertung(Move zug, int bewertung) {}
     public float bewerteStellung(Board board) {
 
         if(board.isMated()){

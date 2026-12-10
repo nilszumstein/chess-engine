@@ -1,6 +1,7 @@
 package ch.nils.nn;
 
 import ch.nils.players.ExtendAslongTakingV1Player;
+import ch.nils.players.NNExtendAslongTakingV1Player;
 import ch.nils.players.RandomPlayer;
 import ch.nils.tools.Bewertung;
 import com.github.bhlangonijr.chesslib.Board;
@@ -78,37 +79,31 @@ public class NnTrainer {
     }
 
     private static testBeispiel[] trainingsdatenGenerator(int deepnesDerTestdatenGenerierung, int mengeDerTestdaten, NeuralNetwork nn) {
-        ArrayList<testBeispiel> testBeispiel = new ArrayList<>();
+        ArrayList<testBeispiel> testBeispiele = new ArrayList<>();
 
         if(nn.getGeneration() == 0){
-            while(testBeispiel.size() < mengeDerTestdaten){
+            while(testBeispiele.size() < mengeDerTestdaten){
                 Board board = new Board();
                 ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(3);
                 for (int i = 0; i < 8; i++) {
                     board.doMove(new RandomPlayer().chooseMove(board));
                 }
-                while(board.isMated() == false){
+                while(board.isMated() == false || board.isDraw() == false){
                     board.doMove(testplayer.chooseMove(board));
-                    Bewertung.material(board, Side.WHITE);
-
+                    testBeispiele.add(board, testplayer.bewerteStellung(board));
                 }
-
-
             }
         }else{
-            while(testBeispiel.size() < mengeDerTestdaten){
+            while(testBeispiele.size() < mengeDerTestdaten){
                 Board board = new Board();
-                ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(3);
+                NNExtendAslongTakingV1Player testplayer = new NNExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung, new NeuralNetwork(new File("Models/modernModelStandart/[773, 32, 32, 1]")));
                 for (int i = 0; i < 8; i++) {
                     board.doMove(new RandomPlayer().chooseMove(board));
                 }
-                while(board.isMated() == false){
+                while(board.isMated() == false || board.isDraw() == false){
                     board.doMove(testplayer.chooseMove(board));
-                    Bewertung.material(board, Side.WHITE);
-
+                    testBeispiele.add(board, testplayer.bewerteStellung(board));
                 }
-
-
             }
         }
 
