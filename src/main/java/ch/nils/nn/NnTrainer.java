@@ -20,7 +20,7 @@ public class NnTrainer {
     static final private File welchesModell = new File("Models/modernModelStandart/[773, 32, 32, 1]");
     static final private int wieVieledurchläufeProGradientDescent = 100;
     static final private float wieGrossEinSchritt = 0.5f; //Grosse Zahl = kleiner schritt
-    static final private float wannFortfahren = 0.005f;
+    static final private int schritteWieViele = 300;
     static final private int wieOftWiederhohlenFürèberprüfung = 100;
 
 
@@ -41,7 +41,8 @@ public class NnTrainer {
         while(true){
             testBeispiel[] trainingsdatein = trainingsdatenGenerator(deepnesDerTestdatenGenerierung, mengeDerTestdaten, nn);
             boolean wiederhohlen = true;
-            while(wiederhohlen){
+            int schritt = 0;
+            while(schritt < schritteWieViele){
 
                 ArrayList<NeuralNetwork.weigthsUndBiases> alleGradienten = new ArrayList<>();
 
@@ -72,9 +73,7 @@ public class NnTrainer {
                 }
                 zwispei = zwispei / wieOftWiederhohlenFürèberprüfung;
                 System.out.println(zwispei);
-                if(zwispei < wannFortfahren){
-                    wiederhohlen = false;
-                }
+                schritt++;
             }
             nn.saveNetworkToFile(welchesModell);
         }
@@ -90,9 +89,11 @@ public class NnTrainer {
                 for (int i = 0; i < 8; i++) {
                     board.doMove(new RandomPlayer().chooseMove(board));
                 }
-                while(!board.isMated() && !board.isDraw()){
+                int hz = 0;
+                while(!board.isMated() && !board.isDraw() && (hz < 200)){
                     board.doMove(testplayer.chooseMove(board));
                     testBeispiele.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
+                    hz++;
                 }
             }
         }else{
@@ -102,15 +103,17 @@ public class NnTrainer {
                 for (int i = 0; i < 8; i++) {
                     board.doMove(new RandomPlayer().chooseMove(board));
                 }
-                while(!board.isMated() && !board.isDraw()){
+                int hz = 0;
+                while(!board.isMated() && !board.isDraw() && (hz < 200)){
                     board.doMove(testplayer.chooseMove(board));
                     testBeispiele.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
+                    hz++;
                 }
             }
         }
 
 
-        return null;
+        return new float[] = testBeispiele;
     }
     static float[] fenZuZahlen(String fen) {
         Board board = new Board();
