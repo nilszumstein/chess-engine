@@ -33,10 +33,14 @@ public class ExtendAslongTakingV1Player extends Player {
     record zugMitWertung(Move zug, int bewertung) {}
     public float bewerteStellung(Board board) {
 
-        if(board.isMated()){
-            return -100000;
+        if (board.isMated()) {
+            if (board.getSideToMove() == Side.WHITE) {
+                return 0f;
+            } else {
+                return 1f;
+            }
         } else if (board.isDraw()) {
-            return 0;
+            return 0.5f;
         }
 
         List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
@@ -59,7 +63,7 @@ public class ExtendAslongTakingV1Player extends Player {
         if(Side.WHITE == board.getSideToMove()){
             return (float) (1 / (1 + Math.exp(-zuege.getFirst().bewertung / 200.0)));
         }else{
-            return (float) -(1 / (1 + Math.exp(-zuege.getFirst().bewertung / 200.0)));
+            return (float) (1 / (1 + Math.exp(zuege.getFirst().bewertung / 200.0)));
         }
 
     }

@@ -26,10 +26,14 @@ public class NNExtendAslongTakingV1Player extends Player {
 
     public float bewerteStellung(Board board) {
         Random random = new Random();
-        if(board.isMated()){
-            return -100000;
+        if (board.isMated()) {
+            if (board.getSideToMove() == Side.WHITE) {
+                return 0f;
+            } else {
+                return 1f;
+            }
         } else if (board.isDraw()) {
-            return 0;
+            return 0.5f;
         }
         List<zugMitWertung> zuege = new ArrayList<zugMitWertung>();
         Move[] tempMoves = board.legalMoves().toArray(new Move[0]);
@@ -53,7 +57,7 @@ public class NNExtendAslongTakingV1Player extends Player {
         if(Side.WHITE == board.getSideToMove()){
             return (float) (1 / (1 + Math.exp(-zuege.getFirst().bewertung / 200.0)));
         }else{
-            return (float) -(1 / (1 + Math.exp(-zuege.getFirst().bewertung / 200.0)));
+            return (float) (1 / (1 + Math.exp(zuege.getFirst().bewertung / 200.0)));
         }
     }
 
