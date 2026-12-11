@@ -21,7 +21,7 @@ public class NnTrainer {
     static final private File welchesModell = new File("Models/modernModelStandart/[773, 32, 32, 1]");
     static final private int wieVieledurchläufeProGradientDescent = 100;
     static final private float wieGrossEinSchritt = 1.0f; //Grosse Zahl = kleiner schritt
-    static final private int schritteWieViele = 20000;
+    static final private int schritteWieViele = 60000;
     static final private int wieOftWiederhohlenFürèberprüfung = 1000;
 
 
@@ -78,10 +78,10 @@ public class NnTrainer {
     }
 
     private static ArrayList<testBeispiel> trainingsdatenGenerator(int deepnesDerTestdatenGenerierung, int wieVieleSpieleFürTrainingsdaten, NeuralNetwork nn) {
-        ArrayList<testBeispiel> testBeispiele = new ArrayList<>();
 
+        List<testBeispiel> testBeispiele = Collections.synchronizedList(new ArrayList<>());
         if (nn.getGeneration() == 0) {
-            ArrayList<Board> alleSpiele = Collections.synchronizedList(new ArrayList<>());
+            ArrayList<Board> alleSpiele = new ArrayList<Board>();
             for (int i = 0; i < wieVieleSpieleFürTrainingsdaten; i++) {
                 alleSpiele.add(new Board());
             }
