@@ -107,7 +107,6 @@ public class NnTrainer {
                 nn.saveNetworkToFile(laufendeKopie);
                 wiederhohlen = false;
             }
-            nn.saveNetworkToFile(welchesModell);
         }
     }
 
