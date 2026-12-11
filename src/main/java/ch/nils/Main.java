@@ -16,9 +16,9 @@ import java.util.ArrayList;
 public class Main {
     public static void main(String[] args) throws IOException {
         long start = System.currentTimeMillis();
-        Player player1 = new ManuelPlayer();
-        Player player2 = new ExtendAslongTakingV1Player(7);
-        ArrayList<Integer> list = Partie.partieSpielenLassen(player1, player2, 2);
+        Player player1 = new NNExtendAslongTakingV1Player(2, new NeuralNetwork(new File("Models/modernModelStandart/[773, 32, 32, 1]")));
+        Player player2 = new ExtendAslongTakingV1Player(2);
+        ArrayList<Integer> list = Partie.partieSpielenLassen(player1, player2, 200);
         int unentschieden = 0;
         int siegePlayer1 = 0;
         int siegePlayer2 = 0;

@@ -89,7 +89,9 @@ public class NnTrainer {
                 ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung);
                 ArrayList<testBeispiel> kleinTest = new ArrayList<>();
                 for (int i = 0; i < 8; i++) {
-                    board.doMove(new RandomPlayer().chooseMove(board));
+                    if (!(board.isMated() || board.isDraw())) {
+                        board.doMove(new RandomPlayer().chooseMove(board));
+                    }
                 }
                 int hz = 0;
                 while (!board.isMated() && !board.isDraw() && (hz < 200)) {
@@ -111,7 +113,9 @@ public class NnTrainer {
                 NNExtendAslongTakingV1Player testplayer = new NNExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung, new NeuralNetwork(new File("Models/modernModelStandart/[773, 32, 32, 1]")));
                 ArrayList<testBeispiel> kleinTest = new ArrayList<>();
                 for (int i = 0; i < 8; i++) {
-                    board.doMove(new RandomPlayer().chooseMove(board));
+                    if (!(board.isMated() || board.isDraw())) {
+                        board.doMove(new RandomPlayer().chooseMove(board));
+                    }
                 }
                 int hz = 0;
                 while (!board.isMated() && !board.isDraw() && (hz < 200)) {
@@ -123,7 +127,6 @@ public class NnTrainer {
             });
         }
 
-        nn.generationErhöhen();
         return testBeispiele;
     }
 
