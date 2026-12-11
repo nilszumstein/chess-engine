@@ -299,39 +299,15 @@ public class NeuralNetwork {
             for (int j = 0; j < layers[i]; j++) {
                 gradiantsOfBiases.get(i - 1)[j] = (float) (((1 / (1 + Math.exp(-(Math.log(neuronsActualValue.get(i)[j] / (1 - neuronsActualValue.get(i)[j])) + derivative)))) - neuronsActualValue.get(i)[j]) / derivative) * neuronsRelativeStrength.get(i)[j];
             }
-            //./////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-            float [] layerdiegeradeangeschautwird = new float[layers[i - 1]];
-            float[] original = neuronsActualValue.get(i);
+            //|/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
             for (int j = 0; j < layers[i - 1]; j++) {
-                for (int k = 0; k < layers[i]; k++) {
-                    weights.get(i - 1)[j][k] = weights.get(i - 1)[j][k] + derivative;
-                }
-
-                zwispeiLayer1 = neuronsActualValue.get(i - 1);
-                zwispeiLayer2 = new float[layers[i]];
-
-
-                for (int k = 0; k < zwispeiLayer2.length; k++) {
-                    float zwispei = 0;
-                    for (int l = 0; l < zwispeiLayer1.length; l++) {
-                        zwispei = zwispei + zwispeiLayer1[l] * weights.get(i - 1)[l][k];
+                if (neuronsActualValue.get(i - 1)[j] != 0){
+                    for (int k = 0; k < layers[i]; k++) {
+                        gradiantsOfWeigths.get(i - 1)[j][k] = neuronsActualValue.get(i - 1)[j] * gradiantsOfBiases.get(i - 1)[k];
                     }
-                    zwispeiLayer2[k] = (float) (1 / ( 1 + Math.exp(-(zwispei + bias.get(i - 1)[k]))));
-                }
-
-
-                for (int k = 0; k < zwispeiLayer2.length; k++) {
-                    gradiantsOfWeigths.get(i - 1)[j][k] = (zwispeiLayer2[k] - original[k]) / derivative * neuronsRelativeStrength.get(i)[k];
-                }
-                //Hier muss der Code hin, um mit dem neuen wheigths die neuronen der schicht i nochmal zu berechnen, die neuen neuronen mit den alten (original ) zu vergleichen, und daraus die wichtikeit der einzelnen wheigts zu berechnen ###Wichtig biase und sigmoid nicht vergessen####
-                //ich muss für jedes einzelne wheigth hat jetzt eine gewichtigung im vergleich zu dem nächsten neuron. das muss ih cjetzt noch multiplizieren, um die gewichtigung im vergelcih zu cost zu berechnen. das trage ich dann ein gradiantOfBiases ein.
-
-
-                for (int k = 0; k < layers[i]; k++) {
-                    weights.get(i - 1)[j][k] = weights.get(i - 1)[j][k] - derivative;
                 }
             }
-            //.///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+            //|///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 

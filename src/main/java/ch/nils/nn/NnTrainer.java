@@ -16,12 +16,12 @@ import java.util.Random;
 public class NnTrainer {
 
     static final private int deepnesDerTestdatenGenerierung = 3;
-    static final private int mengeDerTestdaten = 100000;
+    static final private int wieVieleSpieleFürTrainingsdaten = 1000;
     static final private File welchesModell = new File("Models/modernModelStandart/[773, 32, 32, 1]");
     static final private int wieVieledurchläufeProGradientDescent = 100;
-    static final private float wieGrossEinSchritt = 0.5f; //Grosse Zahl = kleiner schritt
-    static final private int schritteWieViele = 1000;
-    static final private int wieOftWiederhohlenFürèberprüfung = 100;
+    static final private float wieGrossEinSchritt = 1.0f; //Grosse Zahl = kleiner schritt
+    static final private int schritteWieViele = 20000;
+    static final private int wieOftWiederhohlenFürèberprüfung = 1000;
 
 
 
@@ -39,7 +39,7 @@ public class NnTrainer {
 
 
         while(true){
-            testBeispiel[] trainingsdatein = trainingsdatenGenerator(deepnesDerTestdatenGenerierung, mengeDerTestdaten, nn).toArray(new testBeispiel[0]);
+            testBeispiel[] trainingsdatein = trainingsdatenGenerator(deepnesDerTestdatenGenerierung, wieVieleSpieleFürTrainingsdaten, nn).toArray(new testBeispiel[0]);
             boolean wiederhohlen = true;
             int schritt = 0;
             while(schritt < schritteWieViele){
@@ -47,7 +47,6 @@ public class NnTrainer {
                 ArrayList<NeuralNetwork.weigthsUndBiases> alleGradienten = new ArrayList<>();
 
                 for (int i = 0; i < wieVieledurchläufeProGradientDescent; i++) {
-                    assert trainingsdatein != null;
                     testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
                     alleGradienten.add(nn.getGradiant(fenZuZahlen(tb.fen), tb.bewertung));
                 }
@@ -79,11 +78,12 @@ public class NnTrainer {
         }
     }
 
-    private static ArrayList<testBeispiel> trainingsdatenGenerator(int deepnesDerTestdatenGenerierung, int mengeDerTestdaten, NeuralNetwork nn) {
+    private static ArrayList<testBeispiel> trainingsdatenGenerator(int deepnesDerTestdatenGenerierung, int wieVieleSpieleFürTrainingsdaten, NeuralNetwork nn) {
         ArrayList<testBeispiel> testBeispiele = new ArrayList<>();
 
         if(nn.getGeneration() == 0){
-            while(testBeispiele.size() < mengeDerTestdaten){
+            int ind = 0;
+            while(ind < wieVieleSpieleFürTrainingsdaten){
                 Board board = new Board();
                 ExtendAslongTakingV1Player chooser = new ExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung - 1);
                 ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung);
@@ -96,22 +96,28 @@ public class NnTrainer {
                     testBeispiele.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                     hz++;
                 }
+                ind++;
             }
         }else{
-            while(testBeispiele.size() < mengeDerTestdaten){
-                Board board = new Board();
+            ArrayList<Board> alleSpiele = new ArrayList<Board>();
+            for (int i = 0; i < wieVieleSpieleFürTrainingsdaten; i++) {
+                alleSpiele.add(new Board());
+            }
+            alleSpiele.parallelStream().forEach(board -> {
                 NNExtendAslongTakingV1Player chooser = new NNExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung - 1, new NeuralNetwork(new File("Models/modernModelStandart/[773, 32, 32, 1]")));
                 NNExtendAslongTakingV1Player testplayer = new NNExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung, new NeuralNetwork(new File("Models/modernModelStandart/[773, 32, 32, 1]")));
+                ArrayList<testBeispiel> kleinTest = new ArrayList<>();
                 for (int i = 0; i < 8; i++) {
                     board.doMove(new RandomPlayer().chooseMove(board));
                 }
                 int hz = 0;
                 while(!board.isMated() && !board.isDraw() && (hz < 200)){
                     board.doMove(chooser.chooseMove(board));
-                    testBeispiele.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
+                    kleinTest.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                     hz++;
                 }
-            }
+                testBeispiele.addAll(kleinTest);
+            });
         }
 
 
