@@ -17,7 +17,7 @@ import java.util.Random;
 
 public class NnTrainer {
 
-    static final private int deepnesDerTestdatenGenerierung = 4;
+    static final private int deepnesDerTestdatenGenerierung = 3;
     static final private int wieVieleSpieleFürTrainingsdaten = 1000;
     static final private File welchesModell = new File("Models/modernModelStandart/[773, 32, 32, 1]");
     static final private File laufendeKopie = new File("Models/modernModelStandart/copy/[773, 32, 32, 1]");
@@ -102,7 +102,8 @@ public class NnTrainer {
                     if (nn.getGeneration() == 0) {
                         nn.generationErhöhen();
                     }
-                    wiederhohlen = false;
+                    //wiederhohlen = false;
+                    nn.saveNetworkToFile(laufendeKopie);
                 }
                 nn.saveNetworkToFile(laufendeKopie);
             }

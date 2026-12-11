@@ -15,11 +15,12 @@ Das Ziel ist nicht, Stockfish zu schlagen. Ich will **verstehen**, wie eine Scha
 
 | Bereich | Stand |
 |---|---|
-| Klassische Suche (Alpha-Beta + Ruhesuche) | ✅ funktioniert, stärkster Spieler bisher |
+| Klassische Suche (Alpha-Beta + Ruhesuche) | ✅ funktioniert |
 | Eigenes neuronales Netz (773 → 32 → 32 → 1) | ✅ selbst programmiert, Speichern und Laden in eigenem Dateiformat |
 | Training mit Evolution | ✅ abgeschlossen, über 5500 Generationen |
-| Netz als Bewertung in der Suche | ✅ eingebaut und getestet |
-| Training mit überwachtem Lernen (Backpropagation) | 🔜 als Nächstes |
+| **Backpropagation, selbst geschrieben** | ✅ funktioniert, mit Messung überprüft |
+| **Überwachtes Lernen mit eigenen Trainingsdaten** | ✅ Netz + Suche spielt jetzt **mindestens gleich gut** wie die Material-Suche |
+| «Schüler wird Lehrer»: das Netz erzeugt seine eigenen Trainingsdaten | 🔄 läuft gerade (automatisch) |
 | UCI-Protokoll und Elo-Messung gegen Stockfish | 🔜 geplant |
 
 ---
@@ -35,21 +36,25 @@ src/main/java/ch/nils/
 │   ├── ExtendAslongTakingV1Player.java    Alpha-Beta + Ruhesuche (Schlagzüge)
 │   ├── TimeV1Player.java                  denkt so tief, wie die Zeit reicht
 │   ├── NNExtendAslongTakingV1Player.java  Suche mit meinem neuronalen Netz als Bewertung
+│   ├── NnTimeV1Player.java                Netz-Suche mit Zeitlimit
+│   ├── NnAlphaBetaV6Player.java           Alpha-Beta mit Netz-Bewertung
 │   ├── ManuelPlayer.java                  ich selbst spiele über die Konsole
 │   └── archive/                           ältere Versionen (Material, AlphaBeta V1–V5, NNPlayer)
 ├── nn/                 Neuronales Netz
 │   ├── NeuralNetwork.java                 Netz, Vorwärtsrechnen, Mutation, Speichern/Laden
 │   ├── BoardAsNumber.java                 wandelt ein Schachbrett in 773 Zahlen um
-│   └── NnTrainer.java                     Evolutions-Training
+│   ├── NnTrainer.java                     überwachtes Lernen: Daten erzeugen, trainieren, Lehrer wechseln
+│   └── EvolutionTrainer.java              das alte Evolutions-Training
 ├── tools/
 │   ├── Bewertung.java                     Materialbewertung
-│   └── Partie.java                        lässt zwei Spieler gegeneinander spielen
-├── Analyzer.java                          wertet alle gespeicherten Netze als CSV aus
+│   ├── Partie.java                        lässt zwei Spieler gegeneinander spielen
+│   └── Analyzer.java                      wertet alle gespeicherten Netze als CSV aus
 ├── Tournier.java                          Turnier: jeder gegen jeden
 └── Main.java                              Tests zwischen zwei Spielern
 ```
 
-- `Models/` enthält die trainierten Netze, sortiert nach Netzgrösse und Generation.
+- `Models/allDiffrentLayers/` enthält die Netze aus dem Evolutions-Training, sortiert nach Netzgrösse und Generation.
+- `Models/modernModelStandart/` enthält das Netz aus dem überwachten Lernen (den aktuellen «Lehrer») und eine laufende Kopie mit dem neusten Trainingsstand.
 - `AutoTestergebnisse.csv` enthält jedes Testspiel mit Datum, Spielern, Siegen, Remis und Zeit. Es wird automatisch gespeichert.
 
 ---
@@ -135,11 +140,11 @@ Dazu kamen: ein korrigierter Score, eine bessere Mutation (jedes Gewicht wird nu
 ### 9. Mehr Ordnung in der Evolution und ein eigener Trainings-Server (25.–29. November)
 
 - **Neues Schema «20/20/20/20/20»:** Von 100 Netzen pro Generation sind
-    - 20 die besten der letzten Generation (unverändert)
-    - 20 schwach mutiert (Wahrscheinlichkeit 1 %)
-    - 20 mittel mutiert (5 %)
-    - 20 stark mutiert (10 %)
-    - 20 **Kreuzungen** aus zwei Eltern (jedes Gewicht zufällig von Vater oder Mutter)
+  - 20 die besten der letzten Generation (unverändert)
+  - 20 schwach mutiert (Wahrscheinlichkeit 1 %)
+  - 20 mittel mutiert (5 %)
+  - 20 stark mutiert (10 %)
+  - 20 **Kreuzungen** aus zwei Eltern (jedes Gewicht zufällig von Vater oder Mutter)
 - **Tags:** Jedes Netz weiss, wie es entstanden ist. So konnte ich später auswerten, welche Methode am meisten bringt.
 - **Training auf meinem Homelab:** Ein Mini-PC (Debian, Docker) trainiert Tag und Nacht. Der Code kommt von GitHub, die Modelle liegen auf dem Server und werden zurück auf den Laptop und auf GitHub kopiert.
 
@@ -148,8 +153,8 @@ Dazu kamen: ein korrigierter Score, eine bessere Mutation (jedes Gewicht wird nu
 - **`Analyzer`:** Er liest alle gespeicherten Netze und schreibt Score, Generation und Herkunft in eine CSV-Datei. Daraus habe ich Diagramme gemacht.
 - **Erkenntnis 1:** Das Netz hat bis etwa Generation 4700 gelernt, danach kam ein **Plateau**. Alle vier Herkünfte (1 %, 5 %, 10 %, Kreuzung) brachten etwa gleich oft das beste Netz hervor.
 - **Netz in die Suche einbauen** (`NNExtendAslongTakingV1Player`): Dabei habe ich zwei wichtige Fehler gefunden und behoben.
-    - Das Netz bewertet immer aus Sicht von Weiss, die Suche (Negamax) braucht aber die Sicht dessen, **der am Zug ist**. Darum muss die Zahl umgedreht werden, wenn Schwarz zieht.
-    - Die Werte des Netzes (0 bis 1) müssen in dieselbe «Währung» wie die übrige Suche umgerechnet werden: 0 = ausgeglichen, plus = gut, minus = schlecht.
+  - Das Netz bewertet immer aus Sicht von Weiss, die Suche (Negamax) braucht aber die Sicht dessen, **der am Zug ist**. Darum muss die Zahl umgedreht werden, wenn Schwarz zieht.
+  - Die Werte des Netzes (0 bis 1) müssen in dieselbe «Währung» wie die übrige Suche umgerechnet werden: 0 = ausgeglichen, plus = gut, minus = schlecht.
 - **Erkenntnis 2:** Ein Test zeigte, dass mein Netz **Material kaum versteht**. Ob Weiss oder Schwarz eine Dame mehr hat, war ihm fast egal. Der Grund: Bei der Evolution bekommt ein Netz nur **eine einzige Note nach 40 Partien**. Daraus kann es kaum lernen, welche Teile einer Stellung gut oder schlecht sind.
 - **Versuch:** Training direkt mit Suche (Netz + Ruhesuche gegen die Material-Suche).
 
@@ -162,6 +167,56 @@ Bevor ich zum nächsten Trainingsweg wechsle, habe ich die Evolution sauber fert
 
 **Insgesamt hat die Evolution grob 50–100 Stunden Rechenzeit über mehr als 5500 Generationen trainiert.**
 
+### 12. Der neue Weg: Überwachtes Lernen verstehen (1.–3. Dezember)
+
+Statt einer Note pro 40 Partien soll das Netz für **jede einzelne Stellung** eine richtige Antwort bekommen. Dafür musste ich zuerst die Theorie verstehen:
+- **Cost:** Wie falsch liegt das Netz? `(Antwort − richtige Antwort)²`, gemittelt über viele Beispiele.
+- **Gradient Descent:** Für jedes Gewicht herausfinden, ob der Fehler grösser oder kleiner wird, wenn man es ein bisschen ändert, und dann einen kleinen Schritt in die Richtung machen, in der der Fehler sinkt.
+- **Backpropagation:** Statt jedes Gewicht einzeln auszuprobieren, rechnet man **einmal rückwärts** durchs Netz. Jedes Neuron gibt einen «Wunsch» an die Schicht davor weiter. Ein Gewicht bekommt dabei so viel ab, wie stark sein Eingang aktiv ist.
+- **Sigmoid** ist dabei nur ein weiteres «Zahnrad» in der Kette, mit der Übersetzung `B × (1 − B)`.
+
+Ich kannte dafür nur lineare Funktionen. Darum habe ich zuerst mit der **Steigung** gearbeitet (Gewicht um 0.001 ändern, Cost neu messen) und daraus die Regeln selbst hergeleitet.
+
+### 13. Backpropagation selbst programmieren (4.–9. Dezember)
+
+- **`getGradiant` in `NeuralNetwork`:** einmal vorwärts rechnen und jede Schicht speichern, dann von hinten nach vorne die Wünsche an alle Neuronen, Biases und Gewichte ausrechnen.
+- **Zuerst die langsame Version:** Die Gewichte habe ich anfangs wirklich angestupst und den Unterschied gemessen. Das war richtig, aber sehr langsam (~21 ms pro Beispiel).
+- **Überprüft:** Für jedes Gewicht habe ich Backpropagation mit dem Messen verglichen. Erst stimmten nur die hintersten Gewichte. Nach dem Korrigieren eines Fehlers (beim Weitergeben der Wünsche nach vorne) stimmten **alle** überein.
+- **Dann die schnelle Version:** «Wert vorne × Wunsch hinten» statt Messen. Gleiche Zahlen, aber **etwa 2 700-mal schneller** (~0.008 ms pro Beispiel).
+- **Gelernt:** In Java zeigen Variablen auf Objekte, sie kopieren sie nicht. `= weights` oder `List.copyOf` hätten meine echten Gewichte überschrieben. Nur `new` macht wirklich ein neues Array.
+
+### 14. Eigene Trainingsdaten und das erste Training (9.–11. Dezember)
+
+- **`TrainingsdatenGenerator`** (in `NnTrainer`): Meine Material-Suche spielt Partien gegen sich selbst, mit 8 zufälligen Zügen am Anfang für Abwechslung. Jede Stellung wird als **FEN** gespeichert, zusammen mit der Bewertung der Suche (umgerechnet auf 0 bis 1, aus Sicht von Weiss).
+- **`bewerteStellung`** in den Such-Spielern: wie `chooseMove`, aber sie gibt die **Bewertung** zurück statt den Zug.
+- **Alle Prozessorkerne:** Die Partien laufen mit `parallelStream` gleichzeitig. Die gemeinsame Liste ist mit `Collections.synchronizedList` geschützt.
+- **Training:** immer 100 zufällige Beispiele, deren Gradienten mitteln, einen Schritt machen. Nach einer Nacht auf dem Mini-PC und einem Vormittag auf dem Laptop:
+
+| Was das Netz denkt (1 = Weiss gewinnt, 0 = Schwarz gewinnt) | Altes Evolutions-Netz | Neues Netz |
+|---|---|---|
+| Weiss hat eine Dame mehr | 0.82 | **0.96** |
+| Schwarz hat eine Dame mehr | 0.82 ❌ | **0.07** ✅ |
+| Weiss hat 2 Türme mehr | 0.93 | **0.99** |
+| Schwarz hat 2 Türme mehr | 0.86 ❌ | **0.01** ✅ |
+
+| 50 Partien gegen die Material-Suche | Netz | Material | Remis |
+|---|---|---|---|
+| Altes Evolutions-Netz, Tiefe 2 | 2 | 48 | 0 |
+| Neues Netz nach einer Nacht, Tiefe 2 | 0 | 50 | 0 |
+| Neues Netz am nächsten Mittag, Tiefe 2 | **21** | 20 | 9 |
+| Neues Netz am nächsten Mittag, Tiefe 3 | **24** | 17 | 9 |
+
+Von **0:50 auf Gleichstand** an einem einzigen Vormittag, nachdem das Training schnell genug war.
+
+### 15. «Schüler wird Lehrer»: das Netz trainiert sich selbst (11.–12. Dezember)
+
+Ein Netz, das nur die Material-Suche nachahmt, kann nicht viel besser werden als sie. Darum:
+- **Partie-Ergebnis einmischen:** Die richtige Antwort ist jetzt `0.7 × Bewertung der Suche + 0.3 × Ergebnis der Partie`. So lernt das Netz auch, welche Stellungen **wirklich** zu Siegen führen.
+- **Automatischer Lehrer-Wechsel:** Nach jeder Trainingsrunde spielt das Netz 100 Partien gegen den aktuellen Lehrer. Gewinnt es klar, wird **es selbst** der neue Lehrer und erzeugt ab dann die Trainingsdaten. So wird der Lehrer mit jeder Runde besser.
+- **Die erste lange Trainings-Session** (48 Stunden) läuft auf dem Mini-PC, mit 4 von 6 Kernen.
+
+**Nebenbei:** Ein Kollege hat gegen meinen Bot (mit fast keiner Bedenkzeit) gewonnen. Die Revanche ist schon abgemacht. 😉
+
 ---
 
 ## 💡 Was ich bisher gelernt habe
@@ -169,21 +224,24 @@ Bevor ich zum nächsten Trainingsweg wechsle, habe ich die Evolution sauber fert
 - **Suchalgorithmen:** Minimax, Alpha-Beta, Zugsortierung, Ruhesuche, Iterative Deepening
 - **Neuronale Netze von innen:** Schichten, Gewichte, Biases, Sigmoid, Vorwärtsrechnen mit Matrizen
 - **Evolutionäre Algorithmen:** Selektion, Mutation, Kreuzung, und warum sie bei grossen Netzen an ihre Grenzen kommen
+- **Überwachtes Lernen:** Cost, Gradient Descent, Backpropagation, Lernrate, Batches, und wie man seine eigene Backpropagation mit Messen überprüft
+- **Trainingsdaten:** selbst erzeugen, Abwechslung durch Zufallszüge, Lehrer-Qualität, Partie-Ergebnisse einmischen
 - **Optimierung:** Messen statt raten; dünn besetzte Eingaben überspringen; Bit-Operationen
 - **Dateien:** eigene Binärformate mit `DataOutputStream` und `DataInputStream`, rückwärtskompatibel
-- **Parallelisierung:** `parallelStream` und Lambdas, und warum Threads keinen gemeinsamen Zufallsgenerator teilen sollten
+- **Parallelisierung:** `parallelStream` und Lambdas, `synchronizedList`, und warum Threads keinen gemeinsamen Zufallsgenerator teilen sollten
+- **Java-Referenzen:** Eine Variable zeigt auf ein Objekt, sie ist keine Kopie. Nur `new` macht ein neues Objekt.
 - **Testen und Auswerten:** automatische Testprotokolle, CSV-Analysen, Diagramme
 - **Infrastruktur:** Git und GitHub (Branches, Merge), SSH, Linux-Grundlagen, Docker auf dem eigenen Homelab
-- **Die wichtigste Erkenntnis:** Ein Netz kann nur lernen, was ihm die Rückmeldung verrät. Eine Note pro 40 Partien ist sehr wenig, eine Antwort pro Stellung ist sehr viel.
+- **Die wichtigste Erkenntnis:** Ein Netz kann nur lernen, was ihm die Rückmeldung verrät. Eine Note pro 40 Partien ist sehr wenig, eine Antwort pro Stellung ist sehr viel. Mit Evolution brauchte ich 50–100 Stunden für ein Netz, das kein Material kannte. Mit Backpropagation reichte ein Vormittag für ein Netz, das mit der Material-Suche mithält.
 
 ---
 
 ## 🚀 Wie geht es weiter?
 
-### Als Nächstes: Überwachtes Lernen
-1. **Eigene Trainingsdaten erzeugen:** Meine Suche spielt viele Partien gegen sich selbst. Für jede Stellung speichere ich die Stellung (als FEN), was die Suche darüber denkt und wer am Ende gewonnen hat.
-2. **Backpropagation selbst programmieren:** Das Netz rät, misst seinen Fehler und schiebt jedes Gewicht ein kleines Stück in die richtige Richtung (Gradient Descent).
-3. **Der Kreis:** Das neue Netz + Suche ist ein besserer Spieler. Er erzeugt bessere Partien, daraus wird ein noch besseres Netz, und so weiter.
+### Als Nächstes
+1. **Der Kreis «Schüler wird Lehrer» läuft:** Ich schaue, wie viele Lehrer-Wechsel das Netz in 48 Stunden schafft und wie stark es danach ist.
+2. **Der Zeit-Spieler (`NnTimeV1Player`) wird schneller:** die volle Bedenkzeit richtig nutzen (mit einem Not-Stopp, damit er nie zu spät ist), die beste Zugreihenfolge der letzten Tiefe wiederverwenden, doppelte Rechnungen entfernen.
+3. **Trainingsdaten aufbewahren** statt nach jeder Runde wegzuwerfen.
 
 Alles bleibt dabei von mir: **keine fremden Daten, keine Stockfish-Bewertungen** als Lehrer.
 
@@ -203,8 +261,9 @@ Alles bleibt dabei von mir: **keine fremden Daten, keine Stockfish-Bewertungen**
 1. Repository klonen und in IntelliJ als Maven-Projekt öffnen (Java 25)
 2. `Main.java`: zwei Spieler auswählen und gegeneinander spielen lassen
 3. `Tournier.java`: Turnier mit mehreren Spielern
-4. `nn/NnTrainer.java`: Evolutions-Training starten
-5. `Analyzer.java`: alle gespeicherten Netze als CSV auswerten
+4. `nn/NnTrainer.java`: überwachtes Lernen starten (Daten erzeugen, trainieren, automatisch den Lehrer wechseln)
+5. `nn/EvolutionTrainer.java`: das alte Evolutions-Training
+6. `tools/Analyzer.java`: alle gespeicherten Evolutions-Netze als CSV auswerten
 
 ---
 
