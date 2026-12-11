@@ -43,8 +43,9 @@ public class NnTrainer {
         while (true) {
             testBeispiel[] trainingsdatein = trainingsdatenGenerator(deepnesDerTestdatenGenerierung, wieVieleSpieleFürTrainingsdaten, nn).toArray(new testBeispiel[0]);
             boolean wiederhohlen = true;
-            int schritt = 0;
+
             while (wiederhohlen) {
+                int schritt = 0;
                 while (schritt < schritteWieViele) {
 
                     ArrayList<NeuralNetwork.weigthsUndBiases> alleGradienten = new ArrayList<>();
@@ -169,17 +170,17 @@ public class NnTrainer {
                     kleinTest.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                     hz++;
                 }
-                if (board.isDraw()) {
-                    for (int i = 0; i < kleinTest.size(); i++) {
-                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.15);
-                    }
-                }else if (board.getSideToMove() == Side.WHITE) {
+                if (board.getSideToMove() == Side.WHITE) {
                     for (int i = 0; i < kleinTest.size(); i++) {
                         kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7);
                     }
-                }else{
+                } else if (board.getSideToMove() == Side.BLACK) {
                     for (int i = 0; i < kleinTest.size(); i++) {
                         kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.3);
+                    }
+                } else {
+                    for (int i = 0; i < kleinTest.size(); i++) {
+                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.15);
                     }
                 }
                 testBeispiele.addAll(kleinTest);
