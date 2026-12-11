@@ -10,6 +10,7 @@ import com.github.bhlangonijr.chesslib.Side;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -80,7 +81,7 @@ public class NnTrainer {
         ArrayList<testBeispiel> testBeispiele = new ArrayList<>();
 
         if (nn.getGeneration() == 0) {
-            ArrayList<Board> alleSpiele = new ArrayList<Board>();
+            ArrayList<Board> alleSpiele = Collections.synchronizedList(new ArrayList<>());
             for (int i = 0; i < wieVieleSpieleFürTrainingsdaten; i++) {
                 alleSpiele.add(new Board());
             }
@@ -127,7 +128,7 @@ public class NnTrainer {
             });
         }
 
-        return testBeispiele;
+        return new ArrayList<>(testBeispiele);
     }
 
     static float[] fenZuZahlen(String fen) {
