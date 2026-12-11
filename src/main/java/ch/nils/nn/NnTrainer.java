@@ -16,12 +16,12 @@ import java.util.Random;
 
 public class NnTrainer {
 
-    static final private int deepnesDerTestdatenGenerierung = 3;
+    static final private int deepnesDerTestdatenGenerierung = 4;
     static final private int wieVieleSpieleFürTrainingsdaten = 1000;
     static final private File welchesModell = new File("Models/modernModelStandart/[773, 32, 32, 1]");
     static final private int wieVieledurchläufeProGradientDescent = 100;
-    static final private float wieGrossEinSchritt = 1.0f; //Grosse Zahl = kleiner schritt
-    static final private int schritteWieViele = 60000;
+    static final private float wieGrossEinSchritt = 0.5f; //Grosse Zahl = kleiner schritt
+    static final private int schritteWieViele = 30000;
     static final private int wieOftWiederhohlenFürèberprüfung = 1000;
 
 
@@ -64,13 +64,16 @@ public class NnTrainer {
                     }
                 }
 
-                float zwispei = 0f;
-                for (int i = 0; i < wieOftWiederhohlenFürèberprüfung; i++) {
-                    testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
-                    zwispei = zwispei + nn.costRechner(fenZuZahlen(tb.fen), tb.bewertung);
+
+                if (schritt % 1000 == 0) {
+                    float zwispei = 0f;
+                    for (int i = 0; i < wieOftWiederhohlenFürèberprüfung; i++) {
+                        testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
+                        zwispei = zwispei + nn.costRechner(fenZuZahlen(tb.fen), tb.bewertung);
+                    }
+                    zwispei = zwispei / wieOftWiederhohlenFürèberprüfung;
+                    System.out.println(zwispei);
                 }
-                zwispei = zwispei / wieOftWiederhohlenFürèberprüfung;
-                System.out.println(zwispei);
                 schritt++;
             }
             nn.saveNetworkToFile(welchesModell);
@@ -90,15 +93,29 @@ public class NnTrainer {
                 ExtendAslongTakingV1Player testplayer = new ExtendAslongTakingV1Player(deepnesDerTestdatenGenerierung);
                 ArrayList<testBeispiel> kleinTest = new ArrayList<>();
                 for (int i = 0; i < 8; i++) {
-                    if (!(board.isMated() || board.isDraw())) {
-                        board.doMove(new RandomPlayer().chooseMove(board));
+                    if ((board.isMated() || board.isDraw())) {
+                        break;
                     }
+                    board.doMove(new RandomPlayer().chooseMove(board));
                 }
                 int hz = 0;
                 while (!board.isMated() && !board.isDraw() && (hz < 200)) {
                     board.doMove(chooser.chooseMove(board));
                     kleinTest.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                     hz++;
+                }
+                if (board.isDraw()) {
+                    for (int i = 0; i < kleinTest.size(); i++) {
+                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.15);
+                    }
+                }else if (board.getSideToMove() == Side.WHITE) {
+                    for (int i = 0; i < kleinTest.size(); i++) {
+                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7);
+                    }
+                }else{
+                    for (int i = 0; i < kleinTest.size(); i++) {
+                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.3);
+                    }
                 }
                 testBeispiele.addAll(kleinTest);
             });
@@ -123,6 +140,19 @@ public class NnTrainer {
                     board.doMove(chooser.chooseMove(board));
                     kleinTest.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                     hz++;
+                }
+                if (board.isDraw()) {
+                    for (int i = 0; i < kleinTest.size(); i++) {
+                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.15);
+                    }
+                }else if (board.getSideToMove() == Side.WHITE) {
+                    for (int i = 0; i < kleinTest.size(); i++) {
+                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7);
+                    }
+                }else{
+                    for (int i = 0; i < kleinTest.size(); i++) {
+                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.3);
+                    }
                 }
                 testBeispiele.addAll(kleinTest);
             });
