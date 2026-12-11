@@ -102,10 +102,10 @@ public class NnTrainer {
                     if (nn.getGeneration() == 0) {
                         nn.generationErhöhen();
                     }
-                    //wiederhohlen = false;
-                    nn.saveNetworkToFile(laufendeKopie);
+                    nn.saveNetworkToFile(welchesModell);
                 }
                 nn.saveNetworkToFile(laufendeKopie);
+                wiederhohlen = false;
             }
             nn.saveNetworkToFile(welchesModell);
         }
