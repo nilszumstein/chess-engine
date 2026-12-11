@@ -4,6 +4,7 @@ import ch.nils.players.ExtendAslongTakingV1Player;
 import ch.nils.players.NNExtendAslongTakingV1Player;
 import ch.nils.players.RandomPlayer;
 import ch.nils.tools.Bewertung;
+import ch.nils.tools.Partie;
 import com.github.bhlangonijr.chesslib.Board;
 import com.github.bhlangonijr.chesslib.Side;
 
@@ -22,7 +23,9 @@ public class NnTrainer {
     static final private int wieVieledurchläufeProGradientDescent = 100;
     static final private float wieGrossEinSchritt = 0.5f; //Grosse Zahl = kleiner schritt
     static final private int schritteWieViele = 30000;
-    static final private int wieOftWiederhohlenFürèberprüfung = 1000;
+    static final private int wieVieleDatenFürCostTesten = 1000;
+    static final private int wieVieleSpieleBeimüberprüfenObBereitFürNextLevel = 100;
+    static final private float benötigteWinpercenticeUmWeiterZuKommen = 0.65f;
 
 
     static Random rand = new Random();
@@ -41,40 +44,65 @@ public class NnTrainer {
             testBeispiel[] trainingsdatein = trainingsdatenGenerator(deepnesDerTestdatenGenerierung, wieVieleSpieleFürTrainingsdaten, nn).toArray(new testBeispiel[0]);
             boolean wiederhohlen = true;
             int schritt = 0;
-            while (schritt < schritteWieViele) {
+            while (wiederhohlen) {
+                while (schritt < schritteWieViele) {
 
-                ArrayList<NeuralNetwork.weigthsUndBiases> alleGradienten = new ArrayList<>();
+                    ArrayList<NeuralNetwork.weigthsUndBiases> alleGradienten = new ArrayList<>();
 
-                for (int i = 0; i < wieVieledurchläufeProGradientDescent; i++) {
-                    testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
-                    alleGradienten.add(nn.getGradiant(fenZuZahlen(tb.fen), tb.bewertung));
-                }
-                for (int i = 0; i < alleGradienten.size(); i++) {
-                    for (int j = 0; j < nn.getWeights().size(); j++) {
-                        for (int k = 0; k < nn.getWeights().get(j).length; k++) {
-                            for (int l = 0; l < nn.getWeights().get(j)[k].length; l++) {
-                                nn.getWeights().get(j)[k][l] = nn.getWeights().get(j)[k][l] - alleGradienten.get(i).weigths().get(j)[k][l] * wieGrossEinSchritt / wieVieledurchläufeProGradientDescent;
+                    for (int i = 0; i < wieVieledurchläufeProGradientDescent; i++) {
+                        testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
+                        alleGradienten.add(nn.getGradiant(fenZuZahlen(tb.fen), tb.bewertung));
+                    }
+                    for (int i = 0; i < alleGradienten.size(); i++) {
+                        for (int j = 0; j < nn.getWeights().size(); j++) {
+                            for (int k = 0; k < nn.getWeights().get(j).length; k++) {
+                                for (int l = 0; l < nn.getWeights().get(j)[k].length; l++) {
+                                    nn.getWeights().get(j)[k][l] = nn.getWeights().get(j)[k][l] - alleGradienten.get(i).weigths().get(j)[k][l] * wieGrossEinSchritt / wieVieledurchläufeProGradientDescent;
+                                }
+                            }
+                        }
+                        for (int j = 0; j < nn.getBias().size(); j++) {
+                            for (int k = 0; k < nn.getBias().get(j).length; k++) {
+                                nn.getBias().get(j)[k] = nn.getBias().get(j)[k] - alleGradienten.get(i).biases().get(j)[k] * wieGrossEinSchritt / wieVieledurchläufeProGradientDescent;
                             }
                         }
                     }
-                    for (int j = 0; j < nn.getBias().size(); j++) {
-                        for (int k = 0; k < nn.getBias().get(j).length; k++) {
-                            nn.getBias().get(j)[k] = nn.getBias().get(j)[k] - alleGradienten.get(i).biases().get(j)[k] * wieGrossEinSchritt / wieVieledurchläufeProGradientDescent;
+
+
+                    if (schritt % 1000 == 0) {
+                        float zwispei = 0f;
+                        for (int i = 0; i < wieVieleDatenFürCostTesten; i++) {
+                            testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
+                            zwispei = zwispei + nn.costRechner(fenZuZahlen(tb.fen), tb.bewertung);
                         }
+                        zwispei = zwispei / wieVieleDatenFürCostTesten;
+                        System.out.println(zwispei);
                     }
+                    schritt++;
+                }
+                Partie partie = new Partie();
+                ArrayList<Integer> zwispei;
+                if (!(nn.getGeneration() == 0)){
+                    NNExtendAslongTakingV1Player p1 = new NNExtendAslongTakingV1Player(2, nn);
+                    NNExtendAslongTakingV1Player p2 = new NNExtendAslongTakingV1Player(2, new NeuralNetwork(new File("Models/modernModelStandart/[773, 32, 32, 1]")));
+                    zwispei = partie.partieSpielenLassen(p1, p2, wieVieleSpieleBeimüberprüfenObBereitFürNextLevel);
+                }else{
+                    NNExtendAslongTakingV1Player p1 = new NNExtendAslongTakingV1Player(2, nn);
+                    ExtendAslongTakingV1Player p2 = new ExtendAslongTakingV1Player(2);
+                    zwispei = partie.partieSpielenLassen(p1, p2, wieVieleSpieleBeimüberprüfenObBereitFürNextLevel);
+                }
+                int zwispeiInt = 0;
+                int goal = (int) (wieVieleSpieleBeimüberprüfenObBereitFürNextLevel * benötigteWinpercenticeUmWeiterZuKommen - wieVieleSpieleBeimüberprüfenObBereitFürNextLevel / 2);
+                for (int i = 0; i < zwispei.size(); i++) {
+                    zwispeiInt = zwispeiInt + zwispei.get(i);
+                }
+                if (zwispeiInt > goal){
+                    if (nn.getGeneration() == 0){
+                        nn.generationErhöhen();
+                    }
+                    wiederhohlen = false;
                 }
 
-
-                if (schritt % 1000 == 0) {
-                    float zwispei = 0f;
-                    for (int i = 0; i < wieOftWiederhohlenFürèberprüfung; i++) {
-                        testBeispiel tb = trainingsdatein[rand.nextInt(trainingsdatein.length)];
-                        zwispei = zwispei + nn.costRechner(fenZuZahlen(tb.fen), tb.bewertung);
-                    }
-                    zwispei = zwispei / wieOftWiederhohlenFürèberprüfung;
-                    System.out.println(zwispei);
-                }
-                schritt++;
             }
             nn.saveNetworkToFile(welchesModell);
         }
