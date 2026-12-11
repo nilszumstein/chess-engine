@@ -20,6 +20,7 @@ public class NnTrainer {
     static final private int deepnesDerTestdatenGenerierung = 4;
     static final private int wieVieleSpieleFürTrainingsdaten = 1000;
     static final private File welchesModell = new File("Models/modernModelStandart/[773, 32, 32, 1]");
+    static final private File laufendeKopie = new File("Models/modernModelStandart/copy/[773, 32, 32, 1]");
     static final private int wieVieledurchläufeProGradientDescent = 100;
     static final private float wieGrossEinSchritt = 0.5f; //Grosse Zahl = kleiner schritt
     static final private int schritteWieViele = 30000;
@@ -83,11 +84,11 @@ public class NnTrainer {
                 }
                 Partie partie = new Partie();
                 ArrayList<Integer> zwispei;
-                if (!(nn.getGeneration() == 0)){
+                if (!(nn.getGeneration() == 0)) {
                     NNExtendAslongTakingV1Player p1 = new NNExtendAslongTakingV1Player(2, nn);
                     NNExtendAslongTakingV1Player p2 = new NNExtendAslongTakingV1Player(2, new NeuralNetwork(new File("Models/modernModelStandart/[773, 32, 32, 1]")));
                     zwispei = partie.partieSpielenLassen(p1, p2, wieVieleSpieleBeimüberprüfenObBereitFürNextLevel);
-                }else{
+                } else {
                     NNExtendAslongTakingV1Player p1 = new NNExtendAslongTakingV1Player(2, nn);
                     ExtendAslongTakingV1Player p2 = new ExtendAslongTakingV1Player(2);
                     zwispei = partie.partieSpielenLassen(p1, p2, wieVieleSpieleBeimüberprüfenObBereitFürNextLevel);
@@ -97,13 +98,13 @@ public class NnTrainer {
                 for (int i = 0; i < zwispei.size(); i++) {
                     zwispeiInt = zwispeiInt + zwispei.get(i);
                 }
-                if (zwispeiInt > goal){
-                    if (nn.getGeneration() == 0){
+                if (zwispeiInt > goal) {
+                    if (nn.getGeneration() == 0) {
                         nn.generationErhöhen();
                     }
                     wiederhohlen = false;
                 }
-
+                nn.saveNetworkToFile(laufendeKopie);
             }
             nn.saveNetworkToFile(welchesModell);
         }
@@ -133,17 +134,17 @@ public class NnTrainer {
                     kleinTest.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                     hz++;
                 }
-                if (board.isDraw()) {
-                    for (int i = 0; i < kleinTest.size(); i++) {
-                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.15);
-                    }
-                }else if (board.getSideToMove() == Side.WHITE) {
+                if (board.isMated() && board.getSideToMove() == Side.WHITE) {
                     for (int i = 0; i < kleinTest.size(); i++) {
                         kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7);
                     }
-                }else{
+                } else if (board.isMated() && board.getSideToMove() == Side.BLACK) {
                     for (int i = 0; i < kleinTest.size(); i++) {
                         kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.3);
+                    }
+                } else {
+                    for (int i = 0; i < kleinTest.size(); i++) {
+                        kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.15);
                     }
                 }
                 testBeispiele.addAll(kleinTest);
@@ -170,11 +171,11 @@ public class NnTrainer {
                     kleinTest.add(new testBeispiel(board.getFen(), new float[]{testplayer.bewerteStellung(board)}));
                     hz++;
                 }
-                if (board.getSideToMove() == Side.WHITE) {
+                if (board.isMated() && board.getSideToMove() == Side.WHITE) {
                     for (int i = 0; i < kleinTest.size(); i++) {
                         kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7);
                     }
-                } else if (board.getSideToMove() == Side.BLACK) {
+                } else if (board.isMated() && board.getSideToMove() == Side.BLACK) {
                     for (int i = 0; i < kleinTest.size(); i++) {
                         kleinTest.get(i).bewertung[0] = (float) (kleinTest.get(i).bewertung[0] * 0.7 + 0.3);
                     }
